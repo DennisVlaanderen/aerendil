@@ -3,11 +3,11 @@ module aerendil
 go 1.27.0
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/hashicorp/go-uuid v1.0.4
 	github.com/hashicorp/raft v1.8.0
 	github.com/hashicorp/raft-boltdb/v2 v2.4.2
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 )
 
 require (
