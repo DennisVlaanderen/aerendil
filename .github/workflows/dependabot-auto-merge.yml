@@ -2,15 +2,16 @@
 # passed. Patch/minor/digest updates always qualify; semver-major updates
 # additionally need GitHub's public compatibility score to clear 80%.
 #
-# Runs as `pull_request_target` (not `pull_request`) because Dependabot-
-# triggered `pull_request` events get a read-only GITHUB_TOKEN, which can't
-# merge anything -- see
-# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions#enabling-auto-merge-on-a-pull-request.
-# `pull_request_target` always runs the workflow file from the base branch
-# (this file, not whatever a PR author's branch contains) and never checks
-# out the PR's own code, so there's nothing here for an attacker to hijack
-# by pushing to the PR branch -- every step below only talks to the GitHub
-# API via the trusted event payload.
+# Runs on `pull_request`, as GitHub's own Dependabot auto-merge example
+# does. For Dependabot-triggered `pull_request` runs the `permissions` block
+# below is honoured, so GITHUB_TOKEN can approve and enable auto-merge. For
+# anyone else (forks especially) the job is skipped by the actor check, and
+# fork runs only ever get a read-only token with no secrets anyway.
+#
+# This used to be `pull_request_target`, but since 2026-12-02 GitHub blocks
+# that event by default in public repositories
+# (https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2),
+# which made every run end in `startup_failure`.
 #
 # If branch protection on `main` requires approving reviews, this workflow
 # also casts that approval itself (as github-actions[bot], never as
@@ -30,16 +31,16 @@
 #     Node.js, CodeQL, Docker, ...) so GitHub's native auto-merge actually
 #     waits for "all other Actions pass" before merging -- this workflow
 #     only flips the auto-merge switch, it doesn't itself wait for checks.
-#   - A `DEPENDABOT_COMPAT_PAT` repository secret: a PAT (fine-grained,
-#     read-only "Pull requests" + "Metadata" repo permissions is enough)
-#     used only for the compatibility-score lookup. The default
-#     GITHUB_TOKEN is explicitly rejected by dependabot/fetch-metadata for
-#     `compat-lookup` (https://github.com/dependabot/fetch-metadata#compat-lookup).
+#
+# No extra token is needed: fetch-metadata reads the PR's commits with the
+# default GITHUB_TOKEN, and its compatibility-score lookup is an
+# unauthenticated request to GitHub's public score badge
+# (dependabot-badges.githubapp.com), so the token isn't used for it.
 
 name: Dependabot Auto-Merge
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions:
@@ -52,7 +53,7 @@ concurrency:
 
 jobs:
   auto-merge:
-    if: github.actor == 'dependabot[bot]'
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -60,7 +61,6 @@ jobs:
         id: metadata
         uses: dependabot/fetch-metadata@v3
         with:
-          github-token: "${{ secrets.DEPENDABOT_COMPAT_PAT }}"
           compat-lookup: true
 
       # Patch, minor and digest-only updates always auto-merge: the required
