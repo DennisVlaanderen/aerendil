@@ -76,6 +76,11 @@ func (f *fsm) getEnvironment(id string) (Environment, bool) {
 func (f *fsm) listEnvironments() []Environment {
 	f.mu.RLock()
 	defer f.mu.RUnlock()
+	return f.listEnvironmentsLocked()
+}
+
+// listEnvironmentsLocked is listEnvironments for a caller holding f.mu.
+func (f *fsm) listEnvironmentsLocked() []Environment {
 	sortedEnvironments := make([]Environment, 0, len(f.environments))
 	for _, environment := range f.environments {
 		sortedEnvironments = append(sortedEnvironments, environment)

@@ -57,6 +57,7 @@ func RegisterRoutes(mux *http.ServeMux, s *store.Store) {
 	registerOAuthRoutes(mux)
 	registerApplicationCredentialRoutes(mux)
 	registerClusterRoutes(mux)
+	registerExportRoutes(mux)
 }
 
 func healthHandler(w http.ResponseWriter, r *http.Request) error {
