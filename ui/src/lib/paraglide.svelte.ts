@@ -12,15 +12,16 @@ import {
 } from '#lib/paraglide/runtime.js';
 
 export class Locale {
-	#current: _Locale = $state(
-		toLocale(browser && document.querySelector('html')?.lang) ?? baseLocale
-	);
+	#current: _Locale = $state(toLocale(browser && document.documentElement.lang) ?? baseLocale);
 
 	constructor() {
 		overwriteGetLocale(() => this.#current);
 
 		overwriteSetLocale((locale) => {
 			this.#current = locale;
+			// Screen readers pick their voice from <html lang>, which the server
+			// only sets on a full page load.
+			document.documentElement.lang = locale;
 			// Target is the current (already-resolved) route re-localized by
 			// paraglide's own localizeUrl(), not a literal route id resolve() could
 			// type-check.
