@@ -65,6 +65,10 @@
 		return page.url.pathname === pathname;
 	}
 
+	function activeClass(active: boolean) {
+		return active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground';
+	}
+
 	function handleClickOutsideDropdowns(event: MouseEvent) {
 		if (
 			userManagementOpen &&
@@ -92,6 +96,37 @@
 
 <svelte:window onclick={handleClickOutsideDropdowns} onkeydown={handleKeydown} />
 
+{#snippet navLabel(label: string)}
+	<!-- Kept in the DOM when collapsed so the link keeps its accessible name -->
+	<span class={collapsed ? 'sr-only' : ''}>{label}</span>
+{/snippet}
+
+{#snippet navLink(path: string, icon: string, label: string, active: boolean)}
+	<a
+		class="flex items-center gap-3 truncate rounded-lg px-2.5 py-2.25 text-[13.5px] font-medium no-underline hover:bg-surface-muted {activeClass(
+			active
+		)}"
+		href={localizedResolve(path)}
+		title={collapsed ? label : undefined}
+	>
+		<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
+			<span class="{icon} size-4.5"></span>
+		</span>
+		{@render navLabel(label)}
+	</a>
+{/snippet}
+
+{#snippet subNavLink(path: string, label: string)}
+	<a
+		class="flex items-center gap-2.5 truncate rounded-md px-2.5 py-1.75 text-[13px] font-medium no-underline hover:bg-surface-muted {activeClass(
+			isActive(path)
+		)}"
+		href={localizedResolve(path)}
+	>
+		{label}
+	</a>
+{/snippet}
+
 <aside
 	class="flex h-full shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 {collapsed
 		? 'w-18'
@@ -108,37 +143,29 @@
 	</div>
 
 	<nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-2.5">
-		<a
-			class="flex items-center gap-3 truncate rounded-lg px-2.5 py-2.25 text-[13.5px] font-medium no-underline hover:bg-surface-muted {isActive(
-				'/dashboard'
-			)
-				? 'bg-accent text-accent-foreground'
-				: 'text-muted-foreground'}"
-			href={localizedResolve('/dashboard')}
-		>
-			<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
-				<span class="icon-[lucide--layout-dashboard] size-4.5"></span>
-			</span>
-			{#if !collapsed}<span>{m.nav_dashboard()}</span>{/if}
-		</a>
+		{@render navLink(
+			'/dashboard',
+			'icon-[lucide--layout-dashboard]',
+			m.nav_dashboard(),
+			isActive('/dashboard')
+		)}
 
 		{#if canSeeUserManagement}
 			<div bind:this={userManagementContainer}>
 				<div
-					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {isActive(
-						'/dashboard/users'
-					) || isActive('/dashboard/groups')
-						? 'bg-accent text-accent-foreground'
-						: 'text-muted-foreground'}"
+					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {activeClass(
+						isActive('/dashboard/users') || isActive('/dashboard/groups')
+					)}"
 				>
 					<a
 						class="flex flex-1 items-center gap-3 truncate px-2.5 py-2.25 text-[13.5px] font-medium no-underline"
 						href={localizedResolve(userManagementDefaultPath)}
+						title={collapsed ? m.nav_user_management() : undefined}
 					>
 						<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
 							<span class="icon-[lucide--users] size-4.5"></span>
 						</span>
-						{#if !collapsed}<span>{m.nav_user_management()}</span>{/if}
+						{@render navLabel(m.nav_user_management())}
 					</a>
 					{#if !collapsed}
 						<button
@@ -162,28 +189,10 @@
 				{#if userManagementOpen && !collapsed}
 					<div class="mt-0.5 ml-7.5 flex flex-col gap-0.5 border-l border-border pl-2.5">
 						{#if canSeeUsers}
-							<a
-								class="flex items-center gap-2.5 truncate rounded-md px-2.5 py-1.75 text-[13px] font-medium no-underline hover:bg-surface-muted {isActive(
-									'/dashboard/users'
-								)
-									? 'bg-accent text-accent-foreground'
-									: 'text-muted-foreground'}"
-								href={localizedResolve('/dashboard/users')}
-							>
-								{m.nav_users()}
-							</a>
+							{@render subNavLink('/dashboard/users', m.nav_users())}
 						{/if}
 						{#if canSeeGroups}
-							<a
-								class="flex items-center gap-2.5 truncate rounded-md px-2.5 py-1.75 text-[13px] font-medium no-underline hover:bg-surface-muted {isActive(
-									'/dashboard/groups'
-								)
-									? 'bg-accent text-accent-foreground'
-									: 'text-muted-foreground'}"
-								href={localizedResolve('/dashboard/groups')}
-							>
-								{m.nav_groups()}
-							</a>
+							{@render subNavLink('/dashboard/groups', m.nav_groups())}
 						{/if}
 					</div>
 				{/if}
@@ -193,20 +202,20 @@
 		{#if canSeeApplicationSettings}
 			<div bind:this={applicationSettingsContainer}>
 				<div
-					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {isActive(
-						'/dashboard/settings/environments'
-					) || isActive('/dashboard/application-credentials')
-						? 'bg-accent text-accent-foreground'
-						: 'text-muted-foreground'}"
+					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {activeClass(
+						isActive('/dashboard/settings/environments') ||
+							isActive('/dashboard/application-credentials')
+					)}"
 				>
 					<a
 						class="flex flex-1 items-center gap-3 truncate px-2.5 py-2.25 text-[13.5px] font-medium no-underline"
 						href={localizedResolve(applicationSettingsDefaultPath)}
+						title={collapsed ? m.nav_application_settings() : undefined}
 					>
 						<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
 							<span class="icon-[lucide--settings] size-4.5"></span>
 						</span>
-						{#if !collapsed}<span>{m.nav_application_settings()}</span>{/if}
+						{@render navLabel(m.nav_application_settings())}
 					</a>
 					{#if !collapsed}
 						<button
@@ -230,28 +239,13 @@
 				{#if applicationSettingsOpen && !collapsed}
 					<div class="mt-0.5 ml-7.5 flex flex-col gap-0.5 border-l border-border pl-2.5">
 						{#if canSeeEnvironments}
-							<a
-								class="flex items-center gap-2.5 truncate rounded-md px-2.5 py-1.75 text-[13px] font-medium no-underline hover:bg-surface-muted {isActive(
-									'/dashboard/settings/environments'
-								)
-									? 'bg-accent text-accent-foreground'
-									: 'text-muted-foreground'}"
-								href={localizedResolve('/dashboard/settings/environments')}
-							>
-								{m.nav_environments()}
-							</a>
+							{@render subNavLink('/dashboard/settings/environments', m.nav_environments())}
 						{/if}
 						{#if canSeeApplicationCredentials}
-							<a
-								class="flex items-center gap-2.5 truncate rounded-md px-2.5 py-1.75 text-[13px] font-medium no-underline hover:bg-surface-muted {isActive(
-									'/dashboard/application-credentials'
-								)
-									? 'bg-accent text-accent-foreground'
-									: 'text-muted-foreground'}"
-								href={localizedResolve('/dashboard/application-credentials')}
-							>
-								{m.nav_application_credentials()}
-							</a>
+							{@render subNavLink(
+								'/dashboard/application-credentials',
+								m.nav_application_credentials()
+							)}
 						{/if}
 					</div>
 				{/if}
@@ -259,51 +253,30 @@
 		{/if}
 
 		{#if canSeeSegments}
-			<a
-				class="flex items-center gap-3 truncate rounded-lg px-2.5 py-2.25 text-[13.5px] font-medium no-underline hover:bg-surface-muted {page.url.pathname.includes(
-					'/dashboard/segments'
-				)
-					? 'bg-accent text-accent-foreground'
-					: 'text-muted-foreground'}"
-				href={localizedResolve('/dashboard/segments')}
-			>
-				<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
-					<span class="icon-[lucide--users-round] size-4.5"></span>
-				</span>
-				{#if !collapsed}<span>{m.nav_segments()}</span>{/if}
-			</a>
+			{@render navLink(
+				'/dashboard/segments',
+				'icon-[lucide--users-round]',
+				m.nav_segments(),
+				page.url.pathname.includes('/dashboard/segments')
+			)}
 		{/if}
 
 		{#if canSeeAuditLog}
-			<a
-				class="flex items-center gap-3 truncate rounded-lg px-2.5 py-2.25 text-[13.5px] font-medium no-underline hover:bg-surface-muted {isActive(
-					'/dashboard/audit-log'
-				)
-					? 'bg-accent text-accent-foreground'
-					: 'text-muted-foreground'}"
-				href={localizedResolve('/dashboard/audit-log')}
-			>
-				<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
-					<span class="icon-[lucide--history] size-4.5"></span>
-				</span>
-				{#if !collapsed}<span>{m.nav_audit_log()}</span>{/if}
-			</a>
+			{@render navLink(
+				'/dashboard/audit-log',
+				'icon-[lucide--history]',
+				m.nav_audit_log(),
+				isActive('/dashboard/audit-log')
+			)}
 		{/if}
 
 		{#if canSeeCluster}
-			<a
-				class="flex items-center gap-3 truncate rounded-lg px-2.5 py-2.25 text-[13.5px] font-medium no-underline hover:bg-surface-muted {isActive(
-					'/dashboard/cluster'
-				)
-					? 'bg-accent text-accent-foreground'
-					: 'text-muted-foreground'}"
-				href={localizedResolve('/dashboard/cluster')}
-			>
-				<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
-					<span class="icon-[lucide--server] size-4.5"></span>
-				</span>
-				{#if !collapsed}<span>{m.nav_cluster()}</span>{/if}
-			</a>
+			{@render navLink(
+				'/dashboard/cluster',
+				'icon-[lucide--server]',
+				m.nav_cluster(),
+				isActive('/dashboard/cluster')
+			)}
 		{/if}
 
 		{#if !collapsed}
@@ -330,23 +303,15 @@
 			<p class="px-2.5 text-sm text-muted-foreground">{m.nav_no_flags()}</p>
 		{:else}
 			{#each flags as flag (flag.key)}
-				<a
-					class="flex items-center gap-3 truncate rounded-lg px-2.5 py-2.25 text-[13.5px] font-medium no-underline hover:bg-surface-muted {isActive(
-						`/dashboard/flags/${flag.key}`
-					)
-						? 'bg-accent text-accent-foreground'
-						: 'text-muted-foreground'}"
-					href={localizedResolve(`/dashboard/flags/${flag.key}`)}
-				>
-					<span class="flex w-4.5 shrink-0 justify-center" aria-hidden="true">
-						{#if flag.enabled}
-							<span class="icon-[lucide--toggle-right] size-4.5 text-success"></span>
-						{:else}
-							<span class="icon-[lucide--toggle-left] size-4.5 text-muted-foreground"></span>
-						{/if}
-					</span>
-					{#if !collapsed}<span>{flag.key}</span>{/if}
-				</a>
+				{@const path = `/dashboard/flags/${flag.key}`}
+				{@render navLink(
+					path,
+					flag.enabled
+						? 'icon-[lucide--toggle-right] text-success'
+						: 'icon-[lucide--toggle-left] text-muted-foreground',
+					flag.key,
+					isActive(path)
+				)}
 			{/each}
 		{/if}
 	</nav>
