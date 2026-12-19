@@ -5,6 +5,7 @@
 	import { toast } from '#lib/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
+	import EnvironmentBadge from '#lib/components/EnvironmentBadge.svelte';
 	import type { ApplicationCredentialSummary } from '#lib/server/applicationCredentials.ts';
 	import type { PageProps } from './$types';
 
@@ -25,8 +26,8 @@
 	// data.environments falls through from the dashboard layout (see
 	// +page.server.ts) -- session-scoped, which is exactly the set the
 	// header switcher itself offers.
-	const selectedEnvironmentName = $derived(
-		data.environments.find((e) => e.id === data.selectedEnvironmentId)?.name
+	const selectedEnvironment = $derived(
+		data.environments.find((e) => e.id === data.selectedEnvironmentId)
 	);
 
 	let isCreating = $state(false);
@@ -122,7 +123,7 @@
 				body: JSON.stringify({
 					name: (formData.get('name') ?? '').toString(),
 					// Not user-editable here -- see the comment on
-					// selectedEnvironmentName above; a credential never moves
+					// selectedEnvironment above; a credential never moves
 					// environments from this page, so this is always the value
 					// it already had.
 					environmentId: credential.environmentId,
@@ -176,6 +177,13 @@
 	}
 </script>
 
+{#snippet errorMessage(message: string)}
+	<p class="flex items-center gap-2 text-sm text-danger">
+		<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
+		{message}
+	</p>
+{/snippet}
+
 <svelte:head>
 	<title>{m.application_credentials_page_title()} • Aerendil</title>
 </svelte:head>
@@ -184,9 +192,9 @@
 	<div>
 		<h1 class="text-xl font-semibold text-foreground">{m.application_credentials_page_title()}</h1>
 		<p class="mt-1 text-muted-foreground">{m.application_credentials_page_subtitle()}</p>
-		{#if selectedEnvironmentName}
+		{#if selectedEnvironment}
 			<p class="mt-1 text-sm text-muted-foreground">
-				{m.flag_detail_environment({ name: selectedEnvironmentName })}
+				{m.flag_detail_environment({ name: selectedEnvironment.name })}
 			</p>
 		{/if}
 	</div>
@@ -199,10 +207,7 @@
 					{m.application_credentials_secret_reveal_title()}
 				</h2>
 			</div>
-			<p class="flex items-center gap-2 text-sm text-danger">
-				<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-				{m.application_credentials_secret_reveal_warning()}
-			</p>
+			{@render errorMessage(m.application_credentials_secret_reveal_warning())}
 			<div class="grid gap-1.5">
 				<span class="text-sm font-medium text-foreground">
 					{m.application_credentials_secret_client_id_label()}
@@ -301,10 +306,7 @@
 						</label>
 
 						{#if updateErrors[credential.id]}
-							<p class="flex items-center gap-2 text-sm text-danger">
-								<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-								{updateErrors[credential.id]}
-							</p>
+							{@render errorMessage(updateErrors[credential.id])}
 						{/if}
 
 						<button
@@ -337,17 +339,15 @@
 
 			<div class="grid gap-1.5 text-sm font-medium text-foreground">
 				<span>{m.application_credentials_create_environment_label()}</span>
-				{#if selectedEnvironmentName}
-					<p
-						class="rounded-lg border border-border bg-background px-4 py-2.5 text-base text-foreground"
-					>
-						{selectedEnvironmentName}
-					</p>
+				{#if selectedEnvironment}
+					<EnvironmentBadge
+						label={m.application_credentials_create_environment_badge({
+							name: selectedEnvironment.name
+						})}
+						color={selectedEnvironment.color}
+					/>
 				{:else}
-					<p class="flex items-center gap-2 text-sm text-danger">
-						<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-						{m.application_credentials_create_no_environment()}
-					</p>
+					{@render errorMessage(m.application_credentials_create_no_environment())}
 				{/if}
 			</div>
 
@@ -366,10 +366,7 @@
 			</fieldset>
 
 			{#if createError}
-				<p class="flex items-center gap-2 text-sm text-danger">
-					<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-					{createError}
-				</p>
+				{@render errorMessage(createError)}
 			{/if}
 
 			<button

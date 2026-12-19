@@ -116,6 +116,7 @@
 	"application_credentials_create_button": "Referentie toevoegen",
 	"application_credentials_create_name_label": "Naam",
 	"application_credentials_create_environment_label": "Omgeving",
+	"application_credentials_create_environment_badge": "Aangemaakt in: {name}",
 	"application_credentials_create_no_environment": "Selecteer een omgeving in de bovenbalk voordat je een referentie aanmaakt.",
 	"application_credentials_create_scopes_label": "Scopes",
 	"application_credentials_create_submit": "Referentie aanmaken",
