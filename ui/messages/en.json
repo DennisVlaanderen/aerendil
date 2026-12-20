@@ -120,6 +120,7 @@
 	"application_credentials_create_button": "Add credential",
 	"application_credentials_create_name_label": "Name",
 	"application_credentials_create_environment_label": "Environment",
+	"application_credentials_create_environment_badge": "Created in: {name}",
 	"application_credentials_create_no_environment": "Select an environment in the header before creating a credential.",
 	"application_credentials_create_scopes_label": "Scopes",
 	"application_credentials_create_submit": "Create credential",
