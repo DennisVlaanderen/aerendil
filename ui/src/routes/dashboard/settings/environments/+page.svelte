@@ -44,6 +44,13 @@
 		await invalidateAll();
 	}
 
+	function environmentRequestBody(data: FormData): string {
+		return JSON.stringify({
+			name: (data.get('name') ?? '').toString(),
+			color: (data.get('color') ?? '').toString()
+		});
+	}
+
 	async function handleUpdate(event: SubmitEvent, environment: EnvironmentSummary) {
 		event.preventDefault();
 		const data = new FormData(event.currentTarget as HTMLFormElement);
@@ -53,10 +60,7 @@
 
 		const result = await apiRequest(`/bff/environments/${encodeURIComponent(environment.id)}`, {
 			method: 'PUT',
-			body: JSON.stringify({
-				name: (data.get('name') ?? '').toString(),
-				color: (data.get('color') ?? '').toString()
-			})
+			body: environmentRequestBody(data)
 		});
 
 		// Only clear updatingId if it's still this row's -- see the identical
@@ -81,10 +85,7 @@
 
 		const result = await apiRequest('/bff/environments', {
 			method: 'POST',
-			body: JSON.stringify({
-				name: (data.get('name') ?? '').toString(),
-				color: (data.get('color') ?? '').toString()
-			})
+			body: environmentRequestBody(data)
 		});
 
 		isCreating = false;
@@ -113,20 +114,18 @@
 			<p class="p-6 text-sm text-muted-foreground">{m.environments_empty()}</p>
 		{:else}
 			{#each data.environments as environment, i (environment.id)}
+				{@const color = resolveEnvironmentColor(environment.color)}
 				<div class="p-5 {i > 0 ? 'border-t border-border' : ''}">
 					<div class="flex items-center justify-between gap-3">
 						<div class="flex items-center gap-2">
-							{#if resolveEnvironmentColor(environment.color)}
+							{#if color}
 								<span
 									class="size-3 shrink-0 rounded-full"
-									style:background-color={resolveEnvironmentColor(environment.color)}
+									style:background-color={color}
 									aria-hidden="true"
 								></span>
 							{/if}
 							<strong class="text-foreground">{environment.name}</strong>
-							<span class="text-sm text-muted-foreground">
-								{m.environments_table_order()}: {environment.order}
-							</span>
 						</div>
 						<button
 							type="button"

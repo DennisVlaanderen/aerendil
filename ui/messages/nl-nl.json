@@ -91,7 +91,6 @@
 	"environments_page_title": "Omgevingen",
 	"environments_page_subtitle": "Omgevingen zijn de implementatiedoelen waarop flags en machtigingen worden afgestemd.",
 	"environments_table_name": "Naam",
-	"environments_table_order": "Volgorde",
 	"environments_empty": "Nog geen omgevingen.",
 	"environments_create_button": "Omgeving toevoegen",
 	"environments_create_name_label": "Naam",

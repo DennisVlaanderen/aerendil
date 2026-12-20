@@ -91,7 +91,6 @@
 	"environments_page_title": "Environments",
 	"environments_page_subtitle": "Environments are the deployment targets flags and permissions will be scoped to.",
 	"environments_table_name": "Name",
-	"environments_table_order": "Order",
 	"environments_empty": "No environments yet.",
 	"environments_create_button": "Add environment",
 	"environments_create_name_label": "Name",
