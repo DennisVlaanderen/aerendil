@@ -72,8 +72,9 @@
 	let isDeleting = $state(false);
 	let deleteError = $state('');
 
-	function flagUrl() {
-		return `/bff/flags/${encodeURIComponent(data.flag.key)}?environmentId=${encodeURIComponent(data.flag.environmentId)}`;
+	// suffix is a sub-resource such as '/evaluate'.
+	function flagUrl(suffix = '') {
+		return `/bff/flags/${encodeURIComponent(data.flag.key)}${suffix}?environmentId=${encodeURIComponent(data.flag.environmentId)}`;
 	}
 
 	async function handleSave(event: SubmitEvent) {
@@ -127,10 +128,10 @@
 		}
 
 		isEvaluating = true;
-		const result = await apiRequest<EvaluationResult>(
-			`/bff/flags/${encodeURIComponent(data.flag.key)}/evaluate?environmentId=${encodeURIComponent(data.flag.environmentId)}`,
-			{ method: 'POST', body: JSON.stringify({ targetingKey, attributes: parsed }) }
-		);
+		const result = await apiRequest<EvaluationResult>(flagUrl('/evaluate'), {
+			method: 'POST',
+			body: JSON.stringify({ targetingKey, attributes: parsed })
+		});
 		isEvaluating = false;
 		if (result.error) {
 			evaluateError = resolveErrorMessage(result.code);
@@ -143,10 +144,7 @@
 		isForceDisabling = true;
 		forceDisableError = '';
 
-		const result = await apiRequest(
-			`/bff/flags/${encodeURIComponent(data.flag.key)}/force-disable?environmentId=${encodeURIComponent(data.flag.environmentId)}`,
-			{ method: 'POST' }
-		);
+		const result = await apiRequest(flagUrl('/force-disable'), { method: 'POST' });
 
 		isForceDisabling = false;
 		if (result.error) {
@@ -171,6 +169,25 @@
 	}
 </script>
 
+{#snippet errorMessage(text: string, extraClass = '')}
+	<p class={['flex items-center gap-2 text-sm text-danger', extraClass]}>
+		<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
+		{text}
+	</p>
+{/snippet}
+
+{#snippet detailBox(label: string, value: string | number, help?: string)}
+	<div class="grid gap-1.5 rounded-lg border border-border bg-background p-4">
+		<span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+			{label}
+		</span>
+		<strong class="text-foreground">{value}</strong>
+		{#if help}
+			<p class="text-xs text-muted-foreground">{help}</p>
+		{/if}
+	</div>
+{/snippet}
+
 <svelte:head>
 	<title>{data.flag.key} • Aerendil</title>
 </svelte:head>
@@ -189,18 +206,12 @@
 		</p>
 
 		<div class="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
-			<div class="grid gap-1.5 rounded-lg border border-border bg-background p-4">
-				<span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-					{m.flag_detail_version()}
-				</span>
-				<strong class="text-foreground">{data.flag.revision}</strong>
-			</div>
-			<div class="grid gap-1.5 rounded-lg border border-border bg-background p-4">
-				<span class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-					{m.flag_detail_type()}
-				</span>
-				<strong class="text-foreground">{data.flag.type}</strong>
-			</div>
+			{@render detailBox(
+				m.flag_detail_revision(),
+				data.flag.revision,
+				m.flag_detail_revision_help()
+			)}
+			{@render detailBox(m.flag_detail_type(), data.flag.type)}
 		</div>
 
 		<form onsubmit={handleSave} class="mt-4 grid gap-4">
@@ -250,10 +261,7 @@
 			</section>
 
 			{#if saveError}
-				<p class="flex items-center gap-2 text-sm text-danger">
-					<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-					{saveError}
-				</p>
+				{@render errorMessage(saveError)}
 			{/if}
 
 			{#if canUpdate}
@@ -287,10 +295,7 @@
 				></textarea>
 			</label>
 			{#if evaluateError}
-				<p class="flex items-center gap-2 text-sm text-danger">
-					<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-					{evaluateError}
-				</p>
+				{@render errorMessage(evaluateError)}
 			{/if}
 			{#if evaluation}
 				<dl
@@ -326,10 +331,7 @@
 				</h2>
 				<p class="text-xs text-muted-foreground">{m.flag_force_disable_hint()}</p>
 				{#if forceDisableError}
-					<p class="flex items-center gap-2 text-sm text-danger">
-						<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-						{forceDisableError}
-					</p>
+					{@render errorMessage(forceDisableError)}
 				{/if}
 				<button
 					type="button"
@@ -345,10 +347,7 @@
 		{#if canDelete}
 			<div class="mt-6 border-t border-border pt-5">
 				{#if deleteError}
-					<p class="mb-3 flex items-center gap-2 text-sm text-danger">
-						<span class="icon-[lucide--circle-alert] size-4 shrink-0" aria-hidden="true"></span>
-						{deleteError}
-					</p>
+					{@render errorMessage(deleteError, 'mb-3')}
 				{/if}
 				<button
 					type="button"
