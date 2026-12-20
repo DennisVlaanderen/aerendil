@@ -39,13 +39,20 @@
 	const pagerClass =
 		'rounded-lg border border-border bg-surface px-4 py-2 font-medium text-foreground hover:bg-surface-muted';
 	const pagerDisabledClass = 'pointer-events-none opacity-50';
+	const fieldClass =
+		'rounded-lg border border-border bg-background text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none';
+	const selectClass = `${fieldClass} py-2 pr-10 pl-4`;
+	const inputClass = `${fieldClass} px-4 py-2`;
+	const detailLabelClass = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
+
+	let loadingClass = $derived(loading ? 'pointer-events-none opacity-50' : '');
 
 	function toggleExpanded(id: number) {
-		if (expandedIds.has(id)) {
-			expandedIds.delete(id);
-		} else {
-			expandedIds.add(id);
-		}
+		if (!expandedIds.delete(id)) expandedIds.add(id);
+	}
+
+	function detailsId(id: number): string {
+		return `audit-details-${id}`;
 	}
 
 	// before/after are nested JSON, or a string if not JSON.
@@ -53,6 +60,13 @@
 		return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
 	}
 </script>
+
+{#snippet jsonDetail(label: string, value: unknown)}
+	<div class="grid gap-1.5 rounded-lg border border-border bg-background p-4">
+		<span class={detailLabelClass}>{label}</span>
+		<pre class="overflow-x-auto text-xs text-foreground">{prettyPrint(value)}</pre>
+	</div>
+{/snippet}
 
 <svelte:head>
 	<title>{m.audit_log_page_title()} • Aerendil</title>
@@ -70,11 +84,7 @@
 	>
 		<label class="grid gap-1.5 text-sm text-foreground">
 			<span class="font-medium">{m.audit_log_filter_target_type()}</span>
-			<select
-				name="targetType"
-				value={data.filter.targetType}
-				class="rounded-lg border border-border bg-background py-2 pr-10 pl-4 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none"
-			>
+			<select name="targetType" value={data.filter.targetType} class={selectClass}>
 				<option value="">—</option>
 				<option value="flag">flag</option>
 				<option value="user">user</option>
@@ -83,29 +93,17 @@
 		</label>
 		<label class="grid gap-1.5 text-sm text-foreground">
 			<span class="font-medium">{m.audit_log_filter_target_id()}</span>
-			<input
-				name="targetId"
-				value={data.filter.targetId}
-				class="rounded-lg border border-border bg-background px-4 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none"
-			/>
+			<input name="targetId" value={data.filter.targetId} class={inputClass} />
 		</label>
 		<label class="grid gap-1.5 text-sm text-foreground">
 			<span class="font-medium">{m.audit_log_filter_actor_id()}</span>
-			<input
-				name="actorId"
-				value={data.filter.actorId}
-				class="rounded-lg border border-border bg-background px-4 py-2 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none"
-			/>
+			<input name="actorId" value={data.filter.actorId} class={inputClass} />
 		</label>
 		<DateTimePicker name="from" label={m.audit_log_filter_from()} bind:value={from} max={to} />
 		<DateTimePicker name="to" label={m.audit_log_filter_to()} bind:value={to} min={from} />
 		<label class="grid gap-1.5 text-sm text-foreground">
 			<span class="font-medium">{m.audit_log_per_page()}</span>
-			<select
-				name="limit"
-				value={String(data.filter.limit)}
-				class="rounded-lg border border-border bg-background py-2 pr-10 pl-4 text-sm text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none"
-			>
+			<select name="limit" value={String(data.filter.limit)} class={selectClass}>
 				{#each data.pageSizes as size (size)}
 					<option value={String(size)}>{size}</option>
 				{/each}
@@ -127,9 +125,7 @@
 
 	<div
 		aria-busy={loading}
-		class="overflow-x-auto rounded-xl border border-border bg-surface transition-opacity {loading
-			? 'pointer-events-none opacity-50'
-			: ''}"
+		class="overflow-x-auto rounded-xl border border-border bg-surface transition-opacity {loadingClass}"
 	>
 		{#if data.entries.length === 0}
 			<p class="p-6 text-sm text-muted-foreground">{m.audit_log_empty()}</p>
@@ -139,24 +135,31 @@
 					<tr
 						class="border-b border-border text-xs font-semibold tracking-wide text-muted-foreground uppercase"
 					>
-						<th class="w-10 px-3 py-3"></th>
-						<th class="px-3 py-3">{m.audit_log_table_timestamp()}</th>
-						<th class="px-3 py-3">{m.audit_log_table_actor()}</th>
-						<th class="px-3 py-3">{m.audit_log_table_action()}</th>
-						<th class="px-3 py-3">{m.audit_log_table_target()}</th>
-						<th class="px-3 py-3">{m.audit_log_table_status()}</th>
+						<th scope="col" class="w-10 px-3 py-3">
+							<span class="sr-only">{m.audit_log_table_details()}</span>
+						</th>
+						<th scope="col" class="px-3 py-3">{m.audit_log_table_timestamp()}</th>
+						<th scope="col" class="px-3 py-3">{m.audit_log_table_actor()}</th>
+						<th scope="col" class="px-3 py-3">{m.audit_log_table_action()}</th>
+						<th scope="col" class="px-3 py-3">{m.audit_log_table_target()}</th>
+						<th scope="col" class="px-3 py-3">{m.audit_log_table_status()}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each data.entries as entry, i (entry.id)}
 						{@const expanded = expandedIds.has(entry.id)}
+						{@const timestamp = formatTimestamp(entry.timestamp)}
 						<tr class="{i > 0 ? 'border-t border-border' : ''} hover:bg-surface-muted">
 							<td class="px-3 py-3">
 								<button
 									type="button"
 									class="flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted"
 									aria-expanded={expanded}
-									aria-label={m.audit_log_toggle_details()}
+									aria-controls={expanded ? detailsId(entry.id) : undefined}
+									aria-label={m.audit_log_toggle_details_for({
+										action: entry.action,
+										time: timestamp
+									})}
 									onclick={() => toggleExpanded(entry.id)}
 								>
 									<span
@@ -168,7 +171,7 @@
 								</button>
 							</td>
 							<td class="px-3 py-3 whitespace-nowrap text-foreground">
-								{formatTimestamp(entry.timestamp)}
+								{timestamp}
 							</td>
 							<td class="px-3 py-3 text-foreground">
 								{entry.actorId}
@@ -195,44 +198,22 @@
 							</td>
 						</tr>
 						{#if expanded}
-							<tr class="border-t border-border">
+							<tr id={detailsId(entry.id)} class="border-t border-border">
 								<td colspan="6" class="p-5">
 									<div class="grid gap-4 sm:grid-cols-2">
 										{#if entry.error}
 											<div
 												class="col-span-full grid gap-1.5 rounded-lg border border-border bg-background p-4"
 											>
-												<span
-													class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-												>
-													{m.audit_log_detail_error()}
-												</span>
+												<span class={detailLabelClass}>{m.audit_log_detail_error()}</span>
 												<strong class="text-danger">{entry.error}</strong>
 											</div>
 										{/if}
 										{#if entry.before}
-											<div class="grid gap-1.5 rounded-lg border border-border bg-background p-4">
-												<span
-													class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-												>
-													{m.audit_log_detail_before()}
-												</span>
-												<pre class="overflow-x-auto text-xs text-foreground">{prettyPrint(
-														entry.before
-													)}</pre>
-											</div>
+											{@render jsonDetail(m.audit_log_detail_before(), entry.before)}
 										{/if}
 										{#if entry.after}
-											<div class="grid gap-1.5 rounded-lg border border-border bg-background p-4">
-												<span
-													class="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
-												>
-													{m.audit_log_detail_after()}
-												</span>
-												<pre class="overflow-x-auto text-xs text-foreground">{prettyPrint(
-														entry.after
-													)}</pre>
-											</div>
+											{@render jsonDetail(m.audit_log_detail_after(), entry.after)}
 										{/if}
 									</div>
 								</td>
@@ -246,9 +227,7 @@
 
 	{#if data.page.total > 0}
 		<nav
-			class="flex flex-wrap items-center justify-between gap-3 text-sm transition-opacity {loading
-				? 'pointer-events-none opacity-50'
-				: ''}"
+			class="flex flex-wrap items-center justify-between gap-3 text-sm transition-opacity {loadingClass}"
 		>
 			{#if data.page.start > 0}
 				<span class="text-muted-foreground">
