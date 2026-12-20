@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { apiRequest } from '#lib/client/api.ts';
 	import { resolveErrorMessage } from '#lib/errors.ts';
@@ -35,8 +36,33 @@
 	}
 </script>
 
+{#snippet field(
+	label: string,
+	name: string,
+	type: string,
+	autocomplete: 'username' | 'current-password',
+	icon: string
+)}
+	<label class="grid gap-1.5 text-sm font-medium text-foreground">
+		<span>{label}</span>
+		<div class="relative">
+			<span
+				class="absolute top-1/2 left-3.5 {icon} size-4 -translate-y-1/2 text-muted-foreground"
+				aria-hidden="true"
+			></span>
+			<input
+				{name}
+				{type}
+				{autocomplete}
+				required
+				class="w-full rounded-lg border border-border bg-background py-3 pr-4 pl-10 text-base text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none"
+			/>
+		</div>
+	</label>
+{/snippet}
+
 <svelte:head>
-	<title>Login • Aerendil</title>
+	<title>{m.login_page_title()} • Aerendil</title>
 </svelte:head>
 
 <div class="fixed top-6 right-6 z-20">
@@ -56,39 +82,20 @@
 		</div>
 
 		<form method="POST" class="grid gap-4" onsubmit={handleSubmit}>
-			<label class="grid gap-1.5 text-sm font-medium text-foreground">
-				<span>{m.login_username_label()}</span>
-				<div class="relative">
-					<span
-						class="absolute top-1/2 left-3.5 icon-[lucide--user] size-4 -translate-y-1/2 text-muted-foreground"
-						aria-hidden="true"
-					></span>
-					<input
-						name="username"
-						type="text"
-						autocomplete="username"
-						required
-						class="w-full rounded-lg border border-border bg-background py-3 pr-4 pl-10 text-base text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none"
-					/>
-				</div>
-			</label>
-
-			<label class="grid gap-1.5 text-sm font-medium text-foreground">
-				<span>{m.login_password_label()}</span>
-				<div class="relative">
-					<span
-						class="absolute top-1/2 left-3.5 icon-[lucide--lock] size-4 -translate-y-1/2 text-muted-foreground"
-						aria-hidden="true"
-					></span>
-					<input
-						name="password"
-						type="password"
-						autocomplete="current-password"
-						required
-						class="w-full rounded-lg border border-border bg-background py-3 pr-4 pl-10 text-base text-foreground focus:border-ring focus:ring-2 focus:ring-ring/40 focus:outline-none"
-					/>
-				</div>
-			</label>
+			{@render field(
+				m.login_username_label(),
+				'username',
+				'text',
+				'username',
+				'icon-[lucide--user]'
+			)}
+			{@render field(
+				m.login_password_label(),
+				'password',
+				'password',
+				'current-password',
+				'icon-[lucide--lock]'
+			)}
 
 			{#if errorMessage}
 				<p class="flex items-center gap-2 text-sm text-danger">
@@ -106,9 +113,11 @@
 			</button>
 		</form>
 
-		<div class="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">
-			<p>{m.login_demo_hint()}</p>
-			<p>{m.login_demo_admin()}</p>
-		</div>
+		{#if dev}
+			<div class="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">
+				<p>{m.login_demo_hint()}</p>
+				<p>{m.login_demo_admin()}</p>
+			</div>
+		{/if}
 	</div>
 </div>
