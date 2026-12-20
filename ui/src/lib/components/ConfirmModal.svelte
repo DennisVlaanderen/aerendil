@@ -19,6 +19,16 @@
 		oncancel
 	}: Props = $props();
 
+	const id = $props.id();
+	const titleId = `${id}-title`;
+	const descriptionId = `${id}-description`;
+
+	const confirmVariantClass = $derived(
+		variant === 'danger'
+			? 'bg-danger text-danger-foreground hover:opacity-90'
+			: 'bg-primary text-primary-foreground hover:bg-primary-hover'
+	);
+
 	let dialogEl: HTMLDialogElement | undefined = $state();
 	let confirmed = false;
 
@@ -59,13 +69,15 @@
 	bind:this={dialogEl}
 	onclose={handleClose}
 	onclick={handleBackdropClick}
+	aria-labelledby={titleId}
+	aria-describedby={description ? descriptionId : undefined}
 	class="m-auto rounded-xl border border-border bg-surface p-0 backdrop:bg-ink-950/50"
 >
 	<div class="grid gap-4 p-6 sm:w-96">
 		<div class="grid gap-1.5">
-			<h2 class="text-lg font-semibold text-foreground">{title}</h2>
+			<h2 id={titleId} class="text-lg font-semibold text-foreground">{title}</h2>
 			{#if description}
-				<p class="text-sm text-muted-foreground">{description}</p>
+				<p id={descriptionId} class="text-sm text-muted-foreground">{description}</p>
 			{/if}
 		</div>
 		<div class="flex justify-end gap-3">
@@ -78,9 +90,7 @@
 			</button>
 			<button
 				type="button"
-				class="cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold {variant === 'danger'
-					? 'bg-danger text-danger-foreground hover:opacity-90'
-					: 'bg-primary text-primary-foreground hover:bg-primary-hover'}"
+				class="cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold {confirmVariantClass}"
 				onclick={requestConfirm}
 			>
 				{confirmLabel}
