@@ -208,3 +208,50 @@ describe('Sidebar profile menu', () => {
 		await expect.element(screen.getByRole('menu')).toBeInTheDocument();
 	});
 });
+
+describe('Sidebar collapsed links', () => {
+	const props = {
+		...baseProps,
+		flags: [
+			{ key: 'new-checkout', enabled: true },
+			{ key: 'dark-mode', enabled: false }
+		],
+		isAdmin: true,
+		permissions: []
+	};
+	const linkNames = [
+		'Dashboard',
+		'User Management',
+		'Application Settings',
+		'Segments',
+		'Audit Log',
+		'Cluster',
+		'new-checkout',
+		'dark-mode'
+	];
+
+	test('keeps every nav and flag link named and adds a hover title', async () => {
+		const screen = await render(Sidebar, props);
+
+		await screen.getByRole('button', { name: 'Collapse sidebar' }).click();
+		await expect
+			.element(screen.getByRole('button', { name: 'Expand sidebar' }))
+			.toBeInTheDocument();
+
+		for (const name of linkNames) {
+			const link = screen.getByRole('link', { name, exact: true });
+			await expect.element(link).toBeInTheDocument();
+			await expect.element(link).toHaveAttribute('title', name);
+		}
+	});
+
+	test('has no title on links while expanded', async () => {
+		const screen = await render(Sidebar, props);
+
+		for (const name of linkNames) {
+			await expect
+				.element(screen.getByRole('link', { name, exact: true }))
+				.not.toHaveAttribute('title');
+		}
+	});
+});
