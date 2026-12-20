@@ -15,15 +15,23 @@
 	// form.reset() clears the swatch radios and Svelte writes null into the
 	// bound group, so treat a missing value as "no color".
 	const color = $derived(value ?? '');
-	let isCustom = $derived(color.startsWith('#'));
+	const isCustom = $derived(color.startsWith('#'));
+	const customHex = $derived(isCustom ? toLongHex(color) : '#6b7280');
+
 	// <input type="color"> only accepts #rrggbb, so expand the short #rgb form.
-	let customHex = $derived(
-		!isCustom
-			? '#6b7280'
-			: color.length === 4
-				? `#${[...color.slice(1)].map((c) => c + c).join('')}`
-				: color
-	);
+	function toLongHex(hex: string): string {
+		return hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex;
+	}
+
+	// Keyed like ENVIRONMENT_COLORS, so each swatch is announced by its color name.
+	const presetNames: Record<string, () => string> = {
+		'1': m.environments_color_red,
+		'2': m.environments_color_amber,
+		'3': m.environments_color_yellow,
+		'4': m.environments_color_green,
+		'5': m.environments_color_blue,
+		'6': m.environments_color_violet
+	};
 
 	const swatch =
 		'flex size-7 items-center justify-center rounded-full border border-border peer-checked:ring-2 peer-checked:ring-ring peer-checked:ring-offset-2 peer-checked:ring-offset-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring';
@@ -43,7 +51,8 @@
 		</label>
 
 		{#each Object.entries(ENVIRONMENT_COLORS) as [key, hex] (key)}
-			<label class="cursor-pointer" title={m.environments_color_preset({ number: key })}>
+			{@const presetName = presetNames[key]()}
+			<label class="cursor-pointer" title={presetName}>
 				<input
 					type="radio"
 					name="{id}-swatch"
@@ -52,7 +61,7 @@
 					class="peer sr-only"
 				/>
 				<span class={swatch} style:background-color={hex}></span>
-				<span class="sr-only">{m.environments_color_preset({ number: key })}</span>
+				<span class="sr-only">{presetName}</span>
 			</label>
 		{/each}
 
