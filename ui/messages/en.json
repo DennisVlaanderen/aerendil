@@ -1,5 +1,6 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"login_page_title": "Login",
 	"login_eyebrow": "Secure access",
 	"login_title": "Welcome back",
 	"login_subtitle": "Sign in to continue to your workspace.",
