@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { localizedResolve } from '#lib/localizedResolve.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -18,7 +19,29 @@
 		permissions: string[];
 	} = $props();
 
+	const COLLAPSED_STORAGE_KEY = 'aerendil-sidebar-collapsed';
+
 	let collapsed = $state(false);
+
+	// Read after mount rather than in the $state initialiser: the server
+	// always renders the sidebar expanded, and hydration wouldn't patch the
+	// width class if the first client render disagreed with it.
+	onMount(() => {
+		try {
+			collapsed = localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true';
+		} catch {
+			// Storage blocked (privacy mode, sandboxed iframe): stay expanded.
+		}
+	});
+
+	function toggleCollapsed() {
+		collapsed = !collapsed;
+		try {
+			localStorage.setItem(COLLAPSED_STORAGE_KEY, String(collapsed));
+		} catch {
+			// Storage blocked: the choice just isn't remembered.
+		}
+	}
 	let userManagementOpen = $state(false);
 	let userManagementContainer: HTMLDivElement | undefined = $state();
 	let applicationSettingsOpen = $state(false);
@@ -321,7 +344,7 @@
 	<button
 		type="button"
 		class="flex h-10 cursor-pointer items-center gap-2 border-t border-border px-4 py-3 text-muted-foreground"
-		onclick={() => (collapsed = !collapsed)}
+		onclick={toggleCollapsed}
 		aria-label={collapsed ? m.sidebar_expand() : m.sidebar_collapse()}
 	>
 		<span

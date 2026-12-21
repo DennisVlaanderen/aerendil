@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { userEvent } from 'vitest/browser';
 import Sidebar from './Sidebar.svelte';
@@ -7,6 +7,14 @@ const baseProps = {
 	flags: [],
 	username: 'someone'
 };
+
+const COLLAPSED_KEY = 'aerendil-sidebar-collapsed';
+
+// The collapsed state is remembered in localStorage, so start every test
+// from an expanded sidebar.
+beforeEach(() => {
+	localStorage.removeItem(COLLAPSED_KEY);
+});
 
 describe('Sidebar user management visibility', () => {
 	test('hides the User Management section for a user with no relevant permissions', async () => {
@@ -252,6 +260,57 @@ describe('Sidebar collapsed links', () => {
 			await expect
 				.element(screen.getByRole('link', { name, exact: true }))
 				.not.toHaveAttribute('title');
+		}
+	});
+});
+
+describe('Sidebar remembers whether it is collapsed', () => {
+	const props = { ...baseProps, isAdmin: true, permissions: [] };
+
+	test('starts collapsed when the stored value says so', async () => {
+		localStorage.setItem(COLLAPSED_KEY, 'true');
+		const screen = await render(Sidebar, props);
+
+		await expect
+			.element(screen.getByRole('button', { name: 'Expand sidebar' }))
+			.toBeInTheDocument();
+	});
+
+	test('starts expanded when nothing is stored', async () => {
+		const screen = await render(Sidebar, props);
+
+		await expect
+			.element(screen.getByRole('button', { name: 'Collapse sidebar' }))
+			.toBeInTheDocument();
+	});
+
+	test('stores the new state when the collapse button is clicked', async () => {
+		const screen = await render(Sidebar, props);
+
+		await screen.getByRole('button', { name: 'Collapse sidebar' }).click();
+		expect(localStorage.getItem(COLLAPSED_KEY)).toBe('true');
+
+		await screen.getByRole('button', { name: 'Expand sidebar' }).click();
+		expect(localStorage.getItem(COLLAPSED_KEY)).toBe('false');
+	});
+
+	test('still works expanded when localStorage is unavailable', async () => {
+		const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+			throw new Error('blocked');
+		});
+		const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new Error('blocked');
+		});
+		try {
+			const screen = await render(Sidebar, props);
+
+			await screen.getByRole('button', { name: 'Collapse sidebar' }).click();
+			await expect
+				.element(screen.getByRole('button', { name: 'Expand sidebar' }))
+				.toBeInTheDocument();
+		} finally {
+			getItem.mockRestore();
+			setItem.mockRestore();
 		}
 	});
 });
