@@ -16,6 +16,14 @@
 	});
 </script>
 
+<!-- First focusable element: lets keyboard users jump past the sidebar (WCAG 2.4.1). -->
+<a
+	href="#content"
+	class="sr-only rounded-lg bg-primary font-semibold text-primary-foreground no-underline hover:bg-primary-hover focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5"
+>
+	{m.skip_to_content()}
+</a>
+
 <div class="flex h-screen overflow-hidden bg-background">
 	<Sidebar
 		flags={data.flags}
@@ -25,7 +33,11 @@
 	/>
 	<div class="flex min-w-0 flex-1 flex-col">
 		<Header environments={data.environments} selectedEnvironmentId={data.selectedEnvironmentId} />
-		<main class="relative min-w-0 flex-1 overflow-y-auto">
+		<main
+			id="content"
+			tabindex="-1"
+			class="relative min-w-0 flex-1 overflow-y-auto focus:outline-none"
+		>
 			{@render children()}
 		</main>
 	</div>
