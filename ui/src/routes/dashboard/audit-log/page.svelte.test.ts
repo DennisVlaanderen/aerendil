@@ -69,3 +69,34 @@ describe('audit log table semantics', () => {
 		expect(document.getElementById('audit-details-7')).toBeNull();
 	});
 });
+
+describe('audit log target type filter', () => {
+	test('offers every target type with a readable label', async () => {
+		const screen = await renderPage();
+		const select = screen.getByRole('combobox', { name: 'Target type' });
+
+		const options = [...(select.element() as HTMLSelectElement).options].map((option) => [
+			option.value,
+			option.text
+		]);
+		expect(options).toEqual([
+			['', '—'],
+			['flag', 'Flag'],
+			['segment', 'Segment'],
+			['user', 'User'],
+			['group', 'Group'],
+			['environment', 'Environment'],
+			['applicationCredential', 'Application credential']
+		]);
+	});
+
+	test('submits the chosen target type as the targetType filter', async () => {
+		const screen = await renderPage();
+		const select = screen.getByRole('combobox', { name: 'Target type' });
+
+		await select.selectOptions('Environment');
+
+		const form = (select.element() as HTMLSelectElement).form!;
+		expect(new FormData(form).get('targetType')).toBe('environment');
+	});
+});

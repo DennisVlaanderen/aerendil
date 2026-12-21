@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { localizedResolve } from '#lib/localizedResolve.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -18,11 +19,31 @@
 		permissions: string[];
 	} = $props();
 
+	const COLLAPSED_STORAGE_KEY = 'aerendil-sidebar-collapsed';
+
 	let collapsed = $state(false);
+
+	// Read after mount rather than in the $state initialiser: the server
+	// always renders the sidebar expanded, and hydration wouldn't patch the
+	// width class if the first client render disagreed with it.
+	onMount(() => {
+		try {
+			collapsed = localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true';
+		} catch {
+			// Storage blocked (privacy mode, sandboxed iframe): stay expanded.
+		}
+	});
+
+	function toggleCollapsed() {
+		collapsed = !collapsed;
+		try {
+			localStorage.setItem(COLLAPSED_STORAGE_KEY, String(collapsed));
+		} catch {
+			// Storage blocked: the choice just isn't remembered.
+		}
+	}
 	let userManagementOpen = $state(false);
-	let userManagementContainer: HTMLDivElement | undefined = $state();
 	let applicationSettingsOpen = $state(false);
-	let applicationSettingsContainer: HTMLDivElement | undefined = $state();
 
 	const canSeeUsers = $derived(hasPermission({ isAdmin, permissions }, 'users:read'));
 	const canSeeGroups = $derived(hasPermission({ isAdmin, permissions }, 'groups:read'));
@@ -68,33 +89,7 @@
 	function activeClass(active: boolean) {
 		return active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground';
 	}
-
-	function handleClickOutsideDropdowns(event: MouseEvent) {
-		if (
-			userManagementOpen &&
-			userManagementContainer &&
-			!userManagementContainer.contains(event.target as Node)
-		) {
-			userManagementOpen = false;
-		}
-		if (
-			applicationSettingsOpen &&
-			applicationSettingsContainer &&
-			!applicationSettingsContainer.contains(event.target as Node)
-		) {
-			applicationSettingsOpen = false;
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			userManagementOpen = false;
-			applicationSettingsOpen = false;
-		}
-	}
 </script>
-
-<svelte:window onclick={handleClickOutsideDropdowns} onkeydown={handleKeydown} />
 
 {#snippet navLabel(label: string)}
 	<!-- Kept in the DOM when collapsed so the link keeps its accessible name -->
@@ -151,7 +146,7 @@
 		)}
 
 		{#if canSeeUserManagement}
-			<div bind:this={userManagementContainer}>
+			<div>
 				<div
 					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {activeClass(
 						isActive('/dashboard/users') || isActive('/dashboard/groups')
@@ -171,7 +166,6 @@
 						<button
 							type="button"
 							class="flex shrink-0 cursor-pointer items-center justify-center px-2.5 py-2.25"
-							aria-haspopup="true"
 							aria-expanded={userManagementOpen}
 							aria-label={m.nav_user_management_toggle()}
 							onclick={() => (userManagementOpen = !userManagementOpen)}
@@ -200,7 +194,7 @@
 		{/if}
 
 		{#if canSeeApplicationSettings}
-			<div bind:this={applicationSettingsContainer}>
+			<div>
 				<div
 					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {activeClass(
 						isActive('/dashboard/settings/environments') ||
@@ -221,7 +215,6 @@
 						<button
 							type="button"
 							class="flex shrink-0 cursor-pointer items-center justify-center px-2.5 py-2.25"
-							aria-haspopup="true"
 							aria-expanded={applicationSettingsOpen}
 							aria-label={m.nav_application_settings_toggle()}
 							onclick={() => (applicationSettingsOpen = !applicationSettingsOpen)}
@@ -321,7 +314,7 @@
 	<button
 		type="button"
 		class="flex h-10 cursor-pointer items-center gap-2 border-t border-border px-4 py-3 text-muted-foreground"
-		onclick={() => (collapsed = !collapsed)}
+		onclick={toggleCollapsed}
 		aria-label={collapsed ? m.sidebar_expand() : m.sidebar_collapse()}
 	>
 		<span

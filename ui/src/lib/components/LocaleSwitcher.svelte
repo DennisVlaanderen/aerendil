@@ -59,7 +59,7 @@
 			: 'px-2.5 py-2.25'}"
 		aria-haspopup="listbox"
 		aria-expanded={open}
-		aria-label={m.locale_switcher_label()}
+		aria-label={`${m.locale_switcher_label()}: ${localeMeta[getLocale()].name}`}
 		onclick={toggleOpen}
 	>
 		<span class="text-lg leading-none" aria-hidden="true">{localeMeta[getLocale()].flag}</span>
