@@ -206,7 +206,6 @@
 	"error_back_dashboard": "Back to dashboard",
 	"error_no_access_title": "You don't have access to this page",
 	"error_no_access_hint": "Ask an administrator to add you to a group that has access.",
-	"error_redirect_countdown": "Redirecting to login in {seconds}s…",
 	"error_generic": "Something went wrong. Please try again.",
 	"error_invalid_credentials": "Invalid username or password.",
 	"error_invalid_session": "Your session has expired or is invalid. Please sign in again.",
