@@ -116,7 +116,9 @@
 							<button
 								type="button"
 								class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted"
-								aria-label={user.active ? m.users_disable_button() : m.users_enable_button()}
+								aria-label={user.active
+									? m.users_disable_button_for({ username: user.username })
+									: m.users_enable_button_for({ username: user.username })}
 								onclick={() => requestToggle(user)}
 							>
 								{#if user.active}
@@ -129,7 +131,7 @@
 						<a
 							href={localizedResolve(`/dashboard/users/${user.id}`)}
 							class="flex size-8 items-center justify-center rounded-lg text-muted-foreground no-underline hover:bg-surface-muted"
-							aria-label={m.users_view_details()}
+							aria-label={m.users_view_details_for({ username: user.username })}
 						>
 							<span class="icon-[lucide--chevron-right] size-4" aria-hidden="true"></span>
 						</a>
