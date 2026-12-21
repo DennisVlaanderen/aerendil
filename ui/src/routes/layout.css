@@ -67,6 +67,22 @@
 	background: transparent;
 }
 
+/* One focus indicator for every control (WCAG 2.4.7), matching the
+   checkbox/radio style below. Unlayered on purpose, so it wins over the
+   per-component `focus:outline-none` utilities that only left a faint ring. */
+:focus-visible {
+	outline: 2px solid var(--color-ring);
+	outline-offset: 2px;
+}
+
+/* @tailwindcss/forms' gray-500 placeholder is below 4.5:1 (WCAG 1.4.3).
+   muted-foreground measures 6.67:1 on background and 7.53:1 on surface in
+   light theme, 8.33:1 and 7.63:1 in dark theme. */
+::placeholder {
+	color: var(--color-muted-foreground);
+	opacity: 1;
+}
+
 input[type='checkbox'],
 input[type='radio'] {
 	appearance: none;
