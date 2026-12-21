@@ -62,7 +62,6 @@
 <svelte:window onclick={handleClickOutside} onkeydown={handleKeydown} />
 
 {#snippet colorDot(color: string | null)}
-	<!-- Decorative: the name next to it carries the meaning. -->
 	<span
 		class="size-2.5 shrink-0 rounded-full"
 		style:background-color={color ?? 'transparent'}
