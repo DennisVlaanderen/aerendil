@@ -65,6 +65,30 @@ describe('Sidebar user management visibility', () => {
 		await expect.element(screen.getByRole('link', { name: 'Groups' })).toBeInTheDocument();
 	});
 
+	test('toggles are disclosures: aria-expanded without aria-haspopup', async () => {
+		const screen = await render(Sidebar, { ...baseProps, isAdmin: true, permissions: [] });
+
+		for (const name of ['Toggle User Management submenu', 'Toggle Application Settings submenu']) {
+			const toggle = screen.getByRole('button', { name });
+			await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
+			await expect.element(toggle).not.toHaveAttribute('aria-haspopup');
+		}
+	});
+
+	test('stays open when clicking outside the sidebar', async () => {
+		const screen = await render(Sidebar, { ...baseProps, isAdmin: true, permissions: [] });
+		const toggle = screen.getByRole('button', { name: 'Toggle User Management submenu' });
+
+		await toggle.click();
+		document.body.click();
+
+		await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect.element(screen.getByRole('link', { name: 'Users' })).toBeInTheDocument();
+
+		await toggle.click();
+		await expect.element(toggle).toHaveAttribute('aria-expanded', 'false');
+	});
+
 	test('only shows the sub-link matching a partial permission grant', async () => {
 		const screen = await render(Sidebar, {
 			...baseProps,
