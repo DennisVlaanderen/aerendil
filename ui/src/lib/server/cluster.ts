@@ -1,12 +1,13 @@
 import { AERENDIL_API_ORIGIN as API_ORIGIN } from '$app/env/private';
 
-// Mirrors the backend's store.ClusterStatus / store.NodeInfo.
+// Mirrors the backend's store.ClusterStatus / store.NodeInfo. NodeInfo's
+// `lag` is left out: the backend always sends null for it (hashicorp/raft
+// exposes no per-follower replication index), so the UI doesn't read it.
 export interface ClusterNode {
 	id: string;
 	address: string;
 	suffrage: string;
 	leader: boolean;
-	lag: number | null;
 }
 
 export interface ClusterStatus {
