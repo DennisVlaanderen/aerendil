@@ -55,6 +55,16 @@
 		return `audit-details-${id}`;
 	}
 
+	// One entry per backend TargetType (see auditConfig in backend/internal/api/*.go).
+	const targetTypes = [
+		{ value: 'flag', label: m.audit_log_target_type_flag },
+		{ value: 'segment', label: m.audit_log_target_type_segment },
+		{ value: 'user', label: m.audit_log_target_type_user },
+		{ value: 'group', label: m.audit_log_target_type_group },
+		{ value: 'environment', label: m.audit_log_target_type_environment },
+		{ value: 'applicationCredential', label: m.audit_log_target_type_application_credential }
+	];
+
 	// before/after are nested JSON, or a string if not JSON.
 	function prettyPrint(value: unknown): string {
 		return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
@@ -86,9 +96,9 @@
 			<span class="font-medium">{m.audit_log_filter_target_type()}</span>
 			<select name="targetType" value={data.filter.targetType} class={selectClass}>
 				<option value="">—</option>
-				<option value="flag">flag</option>
-				<option value="user">user</option>
-				<option value="group">group</option>
+				{#each targetTypes as type (type.value)}
+					<option value={type.value}>{type.label()}</option>
+				{/each}
 			</select>
 		</label>
 		<label class="grid gap-1.5 text-sm text-foreground">
