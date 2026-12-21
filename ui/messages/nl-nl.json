@@ -349,7 +349,7 @@
 	"segment_delete_confirm_title": "Segment verwijderen?",
 	"nav_cluster": "Cluster",
 	"cluster_page_title": "Clusterstatus",
-	"cluster_page_subtitle": "Raft-leider, leden en replicatievoortgang.",
+	"cluster_page_subtitle": "Raft-leider, leden en logindexen.",
 	"cluster_load_error": "De clusterstatus kon niet worden geladen.",
 	"cluster_no_quorum_title": "Cluster heeft geen quorum",
 	"cluster_no_quorum_body": "Er is geen leider gekozen, dus wijzigingen kunnen niet worden opgeslagen totdat een meerderheid van de stemgerechtigde nodes bereikbaar is.",

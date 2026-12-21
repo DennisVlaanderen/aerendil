@@ -349,7 +349,7 @@
 	"segment_delete_confirm_title": "Delete segment?",
 	"nav_cluster": "Cluster",
 	"cluster_page_title": "Cluster Status",
-	"cluster_page_subtitle": "Raft leader, members, and replication progress.",
+	"cluster_page_subtitle": "Raft leader, members, and log indexes.",
 	"cluster_load_error": "Could not load the cluster status.",
 	"cluster_no_quorum_title": "Cluster has no quorum",
 	"cluster_no_quorum_body": "No leader is elected, so changes cannot be saved until a majority of voters is reachable.",
