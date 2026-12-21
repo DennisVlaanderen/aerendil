@@ -43,9 +43,7 @@
 		}
 	}
 	let userManagementOpen = $state(false);
-	let userManagementContainer: HTMLDivElement | undefined = $state();
 	let applicationSettingsOpen = $state(false);
-	let applicationSettingsContainer: HTMLDivElement | undefined = $state();
 
 	const canSeeUsers = $derived(hasPermission({ isAdmin, permissions }, 'users:read'));
 	const canSeeGroups = $derived(hasPermission({ isAdmin, permissions }, 'groups:read'));
@@ -91,33 +89,7 @@
 	function activeClass(active: boolean) {
 		return active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground';
 	}
-
-	function handleClickOutsideDropdowns(event: MouseEvent) {
-		if (
-			userManagementOpen &&
-			userManagementContainer &&
-			!userManagementContainer.contains(event.target as Node)
-		) {
-			userManagementOpen = false;
-		}
-		if (
-			applicationSettingsOpen &&
-			applicationSettingsContainer &&
-			!applicationSettingsContainer.contains(event.target as Node)
-		) {
-			applicationSettingsOpen = false;
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Escape') {
-			userManagementOpen = false;
-			applicationSettingsOpen = false;
-		}
-	}
 </script>
-
-<svelte:window onclick={handleClickOutsideDropdowns} onkeydown={handleKeydown} />
 
 {#snippet navLabel(label: string)}
 	<!-- Kept in the DOM when collapsed so the link keeps its accessible name -->
@@ -174,7 +146,7 @@
 		)}
 
 		{#if canSeeUserManagement}
-			<div bind:this={userManagementContainer}>
+			<div>
 				<div
 					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {activeClass(
 						isActive('/dashboard/users') || isActive('/dashboard/groups')
@@ -194,7 +166,6 @@
 						<button
 							type="button"
 							class="flex shrink-0 cursor-pointer items-center justify-center px-2.5 py-2.25"
-							aria-haspopup="true"
 							aria-expanded={userManagementOpen}
 							aria-label={m.nav_user_management_toggle()}
 							onclick={() => (userManagementOpen = !userManagementOpen)}
@@ -223,7 +194,7 @@
 		{/if}
 
 		{#if canSeeApplicationSettings}
-			<div bind:this={applicationSettingsContainer}>
+			<div>
 				<div
 					class="flex items-center gap-1 rounded-lg hover:bg-surface-muted {activeClass(
 						isActive('/dashboard/settings/environments') ||
@@ -244,7 +215,6 @@
 						<button
 							type="button"
 							class="flex shrink-0 cursor-pointer items-center justify-center px-2.5 py-2.25"
-							aria-haspopup="true"
 							aria-expanded={applicationSettingsOpen}
 							aria-label={m.nav_application_settings_toggle()}
 							onclick={() => (applicationSettingsOpen = !applicationSettingsOpen)}
