@@ -206,7 +206,6 @@
 	"error_back_dashboard": "Terug naar dashboard",
 	"error_no_access_title": "Je hebt geen toegang tot deze pagina",
 	"error_no_access_hint": "Vraag een beheerder om je toe te voegen aan een groep die toegang heeft.",
-	"error_redirect_countdown": "Doorverwijzen naar inloggen over {seconds}s…",
 	"error_generic": "Er is iets misgegaan. Probeer het opnieuw.",
 	"error_invalid_credentials": "Ongeldige gebruikersnaam of wachtwoord.",
 	"error_invalid_session": "Je sessie is verlopen of ongeldig. Log opnieuw in.",

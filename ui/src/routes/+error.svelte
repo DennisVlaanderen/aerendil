@@ -4,23 +4,9 @@
 	import { localizedResolve } from '#lib/localizedResolve.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
-	const REDIRECT_SECONDS = 20;
-	let secondsLeft = $state(REDIRECT_SECONDS);
-
 	function goToLogin() {
 		goto(localizedResolve('/login'));
 	}
-
-	$effect(() => {
-		const interval = setInterval(() => {
-			secondsLeft -= 1;
-			if (secondsLeft <= 0) {
-				goToLogin();
-			}
-		}, 1000);
-
-		return () => clearInterval(interval);
-	});
 </script>
 
 <svelte:head>
@@ -44,9 +30,5 @@
 		>
 			{m.error_go_login()}
 		</button>
-
-		<p class="mt-4 text-sm text-muted-foreground" aria-live="polite">
-			{m.error_redirect_countdown({ seconds: secondsLeft })}
-		</p>
 	</div>
 </div>
