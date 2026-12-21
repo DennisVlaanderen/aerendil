@@ -9,37 +9,43 @@
 
 	let { data, children }: LayoutProps = $props();
 
+	let sidebarContainer: HTMLDivElement | undefined = $state();
+
 	$effect(() => {
 		if (page.data.flashReason === 'route-not-found') {
 			toast.show(m.toast_route_not_found());
 		}
 	});
+
+	// event.code, not event.key: on macOS Option+N types a dead key instead of "n".
+	function handleKeydown(event: KeyboardEvent) {
+		if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (event.code !== 'KeyN') return;
+		const firstLink = sidebarContainer?.querySelector<HTMLElement>('nav a, nav button');
+		if (!firstLink) return;
+		event.preventDefault();
+		firstLink.focus();
+	}
 </script>
 
-<!-- First focusable element: lets keyboard users jump past the sidebar (WCAG 2.4.1). -->
-<a
-	href="#content"
-	class="sr-only rounded-lg bg-primary font-semibold text-primary-foreground no-underline hover:bg-primary-hover focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5"
->
-	{m.skip_to_content()}
-</a>
+<svelte:window onkeydown={handleKeydown} />
 
+<!-- The content column comes first in the DOM so Tab reaches the page before
+     the sidebar; order-first keeps the sidebar on the left visually. -->
 <div class="flex h-screen overflow-hidden bg-background">
-	<Sidebar
-		flags={data.flags}
-		username={data.username}
-		isAdmin={data.isAdmin}
-		permissions={data.permissions}
-	/>
 	<div class="flex min-w-0 flex-1 flex-col">
 		<Header environments={data.environments} selectedEnvironmentId={data.selectedEnvironmentId} />
-		<main
-			id="content"
-			tabindex="-1"
-			class="relative min-w-0 flex-1 overflow-y-auto focus:outline-none"
-		>
+		<main class="relative min-w-0 flex-1 overflow-y-auto">
 			{@render children()}
 		</main>
+	</div>
+	<div class="order-first flex shrink-0" bind:this={sidebarContainer}>
+		<Sidebar
+			flags={data.flags}
+			username={data.username}
+			isAdmin={data.isAdmin}
+			permissions={data.permissions}
+		/>
 	</div>
 </div>
 

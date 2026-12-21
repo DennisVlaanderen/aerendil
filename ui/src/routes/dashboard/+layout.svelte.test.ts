@@ -1,11 +1,13 @@
 import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { userEvent } from 'vitest/browser';
 import { createRawSnippet } from 'svelte';
 
 vi.mock('$app/state', () => ({
 	page: { url: new URL('http://localhost/dashboard'), data: {}, route: { id: '/dashboard' } }
 }));
 
+import '../layout.css';
 import DashboardLayout from './+layout.svelte';
 
 function renderLayout() {
@@ -18,35 +20,44 @@ function renderLayout() {
 			environments: [],
 			selectedEnvironmentId: undefined
 		},
-		children: createRawSnippet(() => ({ render: () => '<h1>Page content</h1>' }))
+		children: createRawSnippet(() => ({
+			render: () => '<div><a href="/dashboard/flags/new">Page link</a></div>'
+		}))
 		// The layout's full LayoutData (session fields, ...) isn't needed here.
 	} as never);
 }
 
-describe('dashboard layout skip link', () => {
-	test('is the first focusable element and targets the main content', async () => {
+describe('dashboard layout keyboard order', () => {
+	test('puts the page content before the sidebar in tab order', async () => {
 		const screen = await renderLayout();
-		const skipLink = screen.getByRole('link', { name: 'Skip to content' });
+		const focusable = [...screen.container.querySelectorAll('a[href], button')];
+		const pageLink = screen.getByRole('link', { name: 'Page link' }).element();
+		const dashboardLink = screen.getByRole('link', { name: 'Dashboard' }).element();
 
-		await expect.element(skipLink).toHaveAttribute('href', '#content');
-		const firstFocusable = screen.container.querySelector('a[href], button, input, select');
-		expect(firstFocusable).toBe(skipLink.element());
+		expect(focusable.indexOf(pageLink)).toBeLessThan(focusable.indexOf(dashboardLink));
 	});
 
-	test('becomes visible when it receives focus', async () => {
+	test('still shows the sidebar to the left of the content', async () => {
 		const screen = await renderLayout();
-		const skipLink = screen.getByRole('link', { name: 'Skip to content' });
+		const sidebar = screen.container.querySelector('aside')!.getBoundingClientRect();
+		const main = screen.getByRole('main').element().getBoundingClientRect();
 
-		(skipLink.element() as HTMLElement).focus();
-		await expect.element(skipLink).toHaveFocus();
-		expect(skipLink.element().getBoundingClientRect().width).toBeGreaterThan(1);
+		expect(sidebar.right).toBeLessThanOrEqual(main.left);
 	});
 
-	test('gives <main> the target id and makes it focusable', async () => {
+	test('Alt+N moves focus to the first sidebar link', async () => {
 		const screen = await renderLayout();
-		const main = screen.getByRole('main');
 
-		await expect.element(main).toHaveAttribute('id', 'content');
-		await expect.element(main).toHaveAttribute('tabindex', '-1');
+		await userEvent.keyboard('{Alt>}n{/Alt}');
+
+		await expect.element(screen.getByRole('link', { name: 'Dashboard' })).toHaveFocus();
+	});
+
+	test('N without Alt does nothing', async () => {
+		const screen = await renderLayout();
+
+		await userEvent.keyboard('n');
+
+		await expect.element(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveFocus();
 	});
 });
