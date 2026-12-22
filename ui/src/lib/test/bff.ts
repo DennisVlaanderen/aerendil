@@ -91,3 +91,31 @@ export function makeRequestEvent<Event>(options: FakeRequestEventOptions = {}): 
 		tracing: { enabled: false, root: {}, current: {} }
 	} as unknown as Event;
 }
+
+export interface FakeLoadEventOptions {
+	parent?: Record<string, unknown>;
+	cookies?: Cookies;
+	params?: Record<string, string>;
+	url?: string;
+}
+
+// makeLoadEvent fakes a server load's event; parent() resolves to the given
+// layout data, as the dashboard layout would provide it.
+export function makeLoadEvent<Event>(options: FakeLoadEventOptions = {}): Event {
+	return {
+		parent: async () => options.parent ?? {},
+		cookies: options.cookies ?? fakeCookies({ 'aerendil.auth': 'tok-123' }),
+		params: options.params ?? {},
+		url: new URL(options.url ?? 'http://localhost/dashboard')
+	} as unknown as Event;
+}
+
+// thrownBy returns what fn throws, such as a SvelteKit error() or redirect().
+export async function thrownBy(fn: () => unknown): Promise<unknown> {
+	try {
+		await fn();
+	} catch (thrown) {
+		return thrown;
+	}
+	throw new Error('expected the call to throw');
+}

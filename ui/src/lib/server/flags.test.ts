@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFlags, deleteFlag, evaluateFlag, getFlag, listFlags, updateFlag } from './flags';
+import {
+	createFlags,
+	deleteFlag,
+	evaluateFlag,
+	forceDisableFlag,
+	getFlag,
+	listFlags,
+	updateFlag
+} from './flags';
 import { ErrorCode } from '#lib/errors.ts';
 
 // Same convention as environments.test.ts: fetch is mocked, these are unit
@@ -160,5 +168,30 @@ describe('deleteFlag', () => {
 		const result = await deleteFlag('a-token', 'prod', 'checkout');
 
 		expect(result).toEqual({ error: 'forbidden', code: ErrorCode.AuthForbidden, status: 403 });
+	});
+});
+
+describe('forceDisableFlag', () => {
+	it('posts to the kill-switch endpoint and returns the disabled flag', async () => {
+		const disabled = definition({ enabled: false });
+		vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, disabled));
+
+		expect(await forceDisableFlag('a-token', 'prod', 'checkout')).toEqual({ flag: disabled });
+		expect(fetch).toHaveBeenCalledWith(
+			expect.stringContaining('/api/flags/checkout/force-disable?environmentId=prod'),
+			expect.objectContaining({ method: 'POST' })
+		);
+	});
+
+	it('returns the backend error, code and status on a non-OK response', async () => {
+		vi.mocked(fetch).mockResolvedValueOnce(
+			jsonResponse(404, { error: 'flag not found', code: ErrorCode.NotFoundFlag })
+		);
+
+		expect(await forceDisableFlag('a-token', 'prod', 'checkout')).toEqual({
+			error: 'flag not found',
+			code: ErrorCode.NotFoundFlag,
+			status: 404
+		});
 	});
 });
