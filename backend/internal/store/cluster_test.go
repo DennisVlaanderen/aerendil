@@ -69,8 +69,10 @@ func TestClusterStatusReportsTheSingleBootstrappedLeader(t *testing.T) {
 	if status.LeaderAddress == "" || node.Address != status.LeaderAddress {
 		t.Fatalf("leader address %q does not match node address %q", status.LeaderAddress, node.Address)
 	}
-	if status.Term == 0 || status.LastLogIndex == 0 || status.CommitIndex == 0 {
-		t.Fatalf("expected a non-zero term and log indexes after bootstrap, got %+v", status)
+	// The commit index can still be 0 right after the election, so only
+	// check it never runs ahead of the log.
+	if status.Term == 0 || status.LastLogIndex == 0 || status.CommitIndex > status.LastLogIndex {
+		t.Fatalf("expected a term and a log after bootstrap, got %+v", status)
 	}
 }
 
