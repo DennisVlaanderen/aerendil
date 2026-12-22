@@ -17,7 +17,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "vitest",
-		"test": "npm run test:unit -- --run"
+		"test": "npm run test:unit -- --run",
+		"test:coverage": "npm run test:unit -- --run --coverage"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -35,6 +36,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/node": "^26",
 		"@vitest/browser-playwright": "^4.1.11",
+		"@vitest/coverage-v8": "^4.1.11",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
