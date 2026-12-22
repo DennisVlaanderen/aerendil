@@ -454,3 +454,65 @@ func TestApplicationCredentialsAuditRedactsClientSecret(t *testing.T) {
 		t.Fatalf("expected the audit entry's clientSecret field to be redacted, got %s", auditRec.Body.String())
 	}
 }
+
+func TestApplicationCredentialsRejectInvalidRequests(t *testing.T) {
+	mux := newTestMux(t)
+	envID := seedEnvironmentForTest(t, "Production")
+	token := tokenForWithEnvironments(t, []string{envID}, auth.PermApplicationCredentialsCreate,
+		auth.PermApplicationCredentialsRead, auth.PermApplicationCredentialsUpdate)
+	id, _ := createApplicationCredentialForTest(t, mux, token, "billing-service", envID, []string{auth.PermFlagsRead})
+
+	cases := []struct {
+		name, method, path, body, wantCode string
+	}{
+		{"list without environment", http.MethodGet, "/api/application-credentials", "", CodeBadRequestCredentialEnvironmentRequired},
+		{"list with bad cursor", http.MethodGet, "/api/application-credentials?environmentId=" + envID + "&cursor=x", "", CodeBadRequestCursorInvalid},
+		{"create with malformed body", http.MethodPost, "/api/application-credentials", "{", CodeBadRequestBody},
+		{"create without environment", http.MethodPost, "/api/application-credentials", `{"name":"svc"}`, CodeBadRequestCredentialEnvironmentRequired},
+		{"create with blank name", http.MethodPost, "/api/application-credentials", `{"name":"  ","environmentId":"` + envID + `"}`, CodeBadRequestCredentialNameRequired},
+		{"update with malformed body", http.MethodPut, "/api/application-credentials/" + id, "{", CodeBadRequestBody},
+		{"update with blank name", http.MethodPut, "/api/application-credentials/" + id, `{"name":""}`, CodeBadRequestCredentialNameRequired},
+		{"update with unknown scope", http.MethodPut, "/api/application-credentials/" + id, `{"name":"svc","scopes":["users:create"]}`, CodeBadRequestUnknownScope},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequestWithContext(t.Context(), tc.method, tc.path, bytes.NewBufferString(tc.body))
+			req.Header.Set("Authorization", "Bearer "+token)
+			rec := httptest.NewRecorder()
+			mux.ServeHTTP(rec, req)
+
+			if rec.Code != http.StatusBadRequest {
+				t.Fatalf("status = %d, want 400: %s", rec.Code, rec.Body.String())
+			}
+			assertErrorBody(t, rec, tc.wantCode)
+		})
+	}
+}
+
+func TestApplicationCredentialsListOnlyIncludesTheRequestedEnvironment(t *testing.T) {
+	mux := newTestMux(t)
+	prodID := seedEnvironmentForTest(t, "Production")
+	stagingID := seedEnvironmentForTest(t, "Staging")
+	token := tokenForWithEnvironments(t, []string{prodID, stagingID}, auth.PermApplicationCredentialsCreate,
+		auth.PermApplicationCredentialsRead)
+	prodCred, _ := createApplicationCredentialForTest(t, mux, token, "prod-svc", prodID, nil)
+	createApplicationCredentialForTest(t, mux, token, "staging-svc", stagingID, nil)
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/application-credentials?environmentId="+prodID, nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	var body struct {
+		ApplicationCredentials []struct {
+			ID string `json:"id"`
+		} `json:"applicationCredentials"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode body: %v", err)
+	}
+	if len(body.ApplicationCredentials) != 1 || body.ApplicationCredentials[0].ID != prodCred {
+		t.Fatalf("expected only %s, got %+v", prodCred, body.ApplicationCredentials)
+	}
+}

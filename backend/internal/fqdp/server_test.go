@@ -160,3 +160,55 @@ func TestLimitKeyGroupsIPv6By64(t *testing.T) {
 		}
 	}
 }
+
+func TestStartTCPServerServesUntilCanceled(t *testing.T) {
+	logs := &syncBuffer{}
+	prev := log.Writer()
+	log.SetOutput(logs)
+	t.Cleanup(func() { log.SetOutput(prev) })
+
+	// Reserve a free port, then hand its address to StartTCPServer.
+	probe, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	addr := probe.Addr().String()
+	_ = probe.Close()
+
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan error, 1)
+	go func() { done <- StartTCPServer(ctx, addr, 20, time.Minute) }()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for !strings.Contains(logs.String(), "listening on "+addr) {
+		if time.Now().After(deadline) {
+			t.Fatal("server did not start listening")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if code := handshakeCode(t, addr); code != uint16(ErrHandshakeNotImplemented) {
+		t.Fatalf("handshake error code = %d, want %d", code, ErrHandshakeNotImplemented)
+	}
+
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("StartTCPServer returned %v, want nil", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("StartTCPServer did not return after cancel")
+	}
+}
+
+func TestStartTCPServerFailsWhenTheAddressIsTaken(t *testing.T) {
+	taken, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	defer func() { _ = taken.Close() }()
+
+	if err := StartTCPServer(t.Context(), taken.Addr().String(), 20, time.Minute); err == nil {
+		t.Fatal("expected StartTCPServer to fail on an address in use")
+	}
+}

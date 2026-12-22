@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"testing"
 	"time"
+
+	"aerendil/backend/internal/store"
 )
 
 func TestIsProductionEnvironment(t *testing.T) {
@@ -62,5 +64,48 @@ func TestNewAPIServerTimeouts(t *testing.T) {
 	}
 	if srv.IdleTimeout != 120*time.Second {
 		t.Fatalf("IdleTimeout = %v, want 120s", srv.IdleTimeout)
+	}
+}
+
+func TestStoreConfigFromEnvironmentDefaults(t *testing.T) {
+	for _, key := range []string{"AERENDIL_RAFT_NODE_ID", "AERENDIL_RAFT_BIND_ADDR", "AERENDIL_RAFT_DATA_DIR", "AERENDIL_RAFT_BOOTSTRAP"} {
+		t.Setenv(key, "  ")
+	}
+
+	want := store.Config{NodeID: "node1", BindAddr: "127.0.0.1:9100", DataDir: "./data", Bootstrap: true}
+	if got := storeConfigFromEnvironment(); got != want {
+		t.Fatalf("storeConfigFromEnvironment() = %+v, want %+v", got, want)
+	}
+}
+
+func TestStoreConfigFromEnvironmentUsesTrimmedOverrides(t *testing.T) {
+	t.Setenv("AERENDIL_RAFT_NODE_ID", " node2 ")
+	t.Setenv("AERENDIL_RAFT_BIND_ADDR", "10.0.0.2:9100")
+	t.Setenv("AERENDIL_RAFT_DATA_DIR", "/var/lib/aerendil")
+	t.Setenv("AERENDIL_RAFT_BOOTSTRAP", "false")
+
+	want := store.Config{NodeID: "node2", BindAddr: "10.0.0.2:9100", DataDir: "/var/lib/aerendil", Bootstrap: false}
+	if got := storeConfigFromEnvironment(); got != want {
+		t.Fatalf("storeConfigFromEnvironment() = %+v, want %+v", got, want)
+	}
+}
+
+func TestFQDPConnLimitFromEnvironmentDefaults(t *testing.T) {
+	t.Setenv("AERENDIL_FQDP_CONN_LIMIT", "")
+	t.Setenv("AERENDIL_FQDP_CONN_WINDOW", "")
+
+	limit, window := fqdpConnLimitFromEnvironment()
+	if limit != 20 || window != time.Minute {
+		t.Fatalf("got %d per %v, want 20 per 1m", limit, window)
+	}
+}
+
+func TestFQDPConnLimitFromEnvironmentUsesOverrides(t *testing.T) {
+	t.Setenv("AERENDIL_FQDP_CONN_LIMIT", " 5 ")
+	t.Setenv("AERENDIL_FQDP_CONN_WINDOW", "30s")
+
+	limit, window := fqdpConnLimitFromEnvironment()
+	if limit != 5 || window != 30*time.Second {
+		t.Fatalf("got %d per %v, want 5 per 30s", limit, window)
 	}
 }
