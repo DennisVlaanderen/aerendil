@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Cookies } from '@sveltejs/kit';
-import { getSession, login } from './auth';
+import { clearAuthCookie, getSession, login, setAuthCookie } from './auth';
 import { ErrorCode } from '#lib/errors.ts';
 
 // login()/getSession() call the backend over AERENDIL_API_ORIGIN (default
@@ -75,6 +75,12 @@ describe('login', () => {
 			status: 200
 		});
 	});
+
+	it('returns null when the backend cannot be reached', async () => {
+		vi.mocked(fetch).mockRejectedValueOnce(new TypeError('fetch failed'));
+
+		expect(await login('admin', 'admin123')).toBeNull();
+	});
 });
 
 describe('getSession', () => {
@@ -135,5 +141,27 @@ describe('getSession', () => {
 		const result = await getSession(fakeCookies({ 'aerendil.auth': 'a-token' }));
 
 		expect(result).toBeNull();
+	});
+});
+
+describe('auth cookie', () => {
+	it('sets the token as an httpOnly cookie for a day', () => {
+		const cookies = fakeCookies();
+
+		setAuthCookie(cookies, 'tok-1');
+
+		expect(cookies.set).toHaveBeenCalledWith(
+			'aerendil.auth',
+			'tok-1',
+			expect.objectContaining({ path: '/', httpOnly: true, sameSite: 'lax', maxAge: 86400 })
+		);
+	});
+
+	it('clears the token cookie', () => {
+		const cookies = fakeCookies();
+
+		clearAuthCookie(cookies);
+
+		expect(cookies.delete).toHaveBeenCalledWith('aerendil.auth', { path: '/' });
 	});
 });
