@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"slices"
 	"testing"
 
 	"aerendil/backend/internal/store"
@@ -146,5 +147,44 @@ func TestResolveFailsForUnknownUser(t *testing.T) {
 	service := NewService("test-secret", s)
 	if _, _, _, err := service.Resolve("does-not-exist"); err == nil {
 		t.Fatal("expected resolve to fail for an unknown user id")
+	}
+}
+
+func TestIsKnownPermission(t *testing.T) {
+	for _, perm := range AllPermissions {
+		if !IsKnownPermission(perm) {
+			t.Errorf("IsKnownPermission(%q) = false, want true", perm)
+		}
+	}
+	if IsKnownPermission("flags:launch") {
+		t.Error("IsKnownPermission accepted an unknown permission")
+	}
+}
+
+func TestIsKnownCredentialScopeAllowsOnlyFlagPermissions(t *testing.T) {
+	for _, perm := range []string{PermFlagsRead, PermFlagsWrite, PermFlagsUpdate, PermFlagsDelete} {
+		if !IsKnownCredentialScope(perm) {
+			t.Errorf("IsKnownCredentialScope(%q) = false, want true", perm)
+		}
+	}
+	for _, perm := range []string{PermUsersCreate, PermGroupsUpdate, PermApplicationCredentialsCreate, "unknown"} {
+		if IsKnownCredentialScope(perm) {
+			t.Errorf("IsKnownCredentialScope(%q) = true, want false", perm)
+		}
+	}
+}
+
+func TestSetKeysAreSorted(t *testing.T) {
+	perms := PermissionSet{PermUsersRead: {}, PermFlagsRead: {}, PermAuditsRead: {}}
+	if got, want := perms.Keys(), []string{PermAuditsRead, PermFlagsRead, PermUsersRead}; !slices.Equal(got, want) {
+		t.Errorf("PermissionSet.Keys() = %v, want %v", got, want)
+	}
+
+	envs := EnvironmentSet{"prod": {}, "dev": {}}
+	if got, want := envs.Keys(), []string{"dev", "prod"}; !slices.Equal(got, want) {
+		t.Errorf("EnvironmentSet.Keys() = %v, want %v", got, want)
+	}
+	if got := (EnvironmentSet{}).Keys(); len(got) != 0 {
+		t.Errorf("empty EnvironmentSet.Keys() = %v, want empty", got)
 	}
 }
