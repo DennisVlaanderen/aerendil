@@ -37,6 +37,7 @@ pnpm run check   # svelte-kit sync + svelte-check (types)
 pnpm run lint    # prettier --check + eslint
 pnpm run format  # prettier --write
 pnpm test        # vitest --run, includes Playwright browser-mode tests
+pnpm run test:coverage   # same, plus v8 coverage in ui/coverage/ (lcov, uploaded to Codecov by CI)
 pnpm run test:unit -- path/to/file.spec.ts   # single test file, watch mode
 ```
 

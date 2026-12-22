@@ -36,6 +36,14 @@ export default defineConfig({
 	],
 	test: {
 		expect: { requireAssertions: true },
+		// Merged across both projects below, so browser-mode component tests
+		// and node tests report into one lcov file for Codecov.
+		coverage: {
+			provider: 'v8',
+			reporter: ['text-summary', 'lcov'],
+			include: ['src/**/*.{js,ts,svelte}'],
+			exclude: ['src/lib/paraglide/**', 'src/**/*.{test,spec}.{js,ts}', 'src/**/*.d.ts']
+		},
 		projects: [
 			{
 				extends: './vite.config.ts',

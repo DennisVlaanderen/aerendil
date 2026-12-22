@@ -1,0 +1,19 @@
+# Go CI and Node.js CI only run their tests when their side of the repo
+# changed, so each upload covers half the codebase. Carryforward keeps the
+# last report of the flag that didn't run, instead of dropping it from the
+# commit's total.
+flag_management:
+  default_rules:
+    carryforward: true
+  individual_flags:
+    - name: backend
+      paths:
+        - backend/
+    - name: frontend
+      paths:
+        - ui/src/
+
+# vitest writes lcov paths relative to ui/ (src/...); map them to the repo
+# root so Codecov can match them to files.
+fixes:
+  - "src/::ui/src/"
