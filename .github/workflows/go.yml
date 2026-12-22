@@ -28,7 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      backend: ${{ steps.filter.outputs.backend }}
+      # Pushes to main always run everything, so each main commit gets a full
+      # Codecov report rather than relying on carryforward from an older one.
+      backend: ${{ github.event_name == 'push' || steps.filter.outputs.backend == 'true' }}
     steps:
     - uses: actions/checkout@v7
     - uses: dorny/paths-filter@v4
