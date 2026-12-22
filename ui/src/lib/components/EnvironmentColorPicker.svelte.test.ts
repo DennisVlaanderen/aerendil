@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { mount, tick, unmount } from 'svelte';
 import { render } from 'vitest-browser-svelte';
 import { getLocale, overwriteGetLocale } from '#lib/paraglide/runtime.js';
@@ -57,5 +57,24 @@ describe('EnvironmentColorPicker', () => {
 
 		unmount(component);
 		form.remove();
+	});
+
+	test('submits a custom colour picked with the colour input', async () => {
+		const screen = await render(EnvironmentColorPicker, props);
+		const custom = screen.getByLabelText('Custom color');
+
+		await expect.element(custom).toHaveValue('#6b7280');
+		const input = custom.element() as HTMLInputElement;
+		input.value = '#123456';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+
+		await vi.waitFor(() => expect(submittedValue(screen.container)).toBe('#123456'));
+	});
+
+	test('expands a short custom hex for the colour input', async () => {
+		const screen = await render(EnvironmentColorPicker, { ...props, value: '#abc' });
+
+		await expect.element(screen.getByLabelText('Custom color')).toHaveValue('#aabbcc');
+		expect(submittedValue(screen.container)).toBe('#abc');
 	});
 });
