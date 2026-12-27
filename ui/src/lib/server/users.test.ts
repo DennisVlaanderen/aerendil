@@ -107,6 +107,8 @@ describe('createUser', () => {
 	});
 });
 
+const input = { username: 'bob', password: '', groupIds: [], active: true };
+
 describe('updateUser', () => {
 	it('returns the updated user on success', async () => {
 		vi.mocked(fetch).mockResolvedValueOnce(
@@ -148,6 +150,28 @@ describe('updateUser', () => {
 			error: 'username is already taken',
 			code: ErrorCode.ConflictUsernameTaken,
 			status: 409
+		});
+	});
+
+	it('falls back to a generic message when the backend gives none', async () => {
+		vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(500, null));
+
+		const result = await updateUser('a-token', 'u1', input);
+
+		expect(result).toEqual({
+			error: "Couldn't update that user. The username may already be taken.",
+			code: 'internal',
+			status: 500
+		});
+	});
+
+	it('answers 502 when a successful response has no user', async () => {
+		vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, null));
+
+		expect(await updateUser('a-token', 'u1', input)).toEqual({
+			error: "Couldn't update that user.",
+			code: 'internal',
+			status: 502
 		});
 	});
 });

@@ -42,7 +42,12 @@ export default defineConfig({
 			provider: 'v8',
 			reporter: ['text-summary', 'lcov'],
 			include: ['src/**/*.{js,ts,svelte}'],
-			exclude: ['src/lib/paraglide/**', 'src/**/*.{test,spec}.{js,ts}', 'src/**/*.d.ts']
+			exclude: [
+				'src/lib/paraglide/**',
+				'src/lib/test/**',
+				'src/**/*.{test,spec}.{js,ts}',
+				'src/**/*.d.ts'
+			]
 		},
 		projects: [
 			{
