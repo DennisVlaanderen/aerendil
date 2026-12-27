@@ -17,3 +17,14 @@ flag_management:
 # root so Codecov can match them to files.
 fixes:
   - "src/::ui/src/"
+
+# Test code isn't app code: keep test files and shared test helpers out of
+# the totals and patch coverage. Go never reports _test.go files, but a
+# helper like store/testutil.go is compiled into its package and shows up
+# at 0% because only other packages' tests call it.
+ignore:
+  - "**/*_test.go"
+  - "**/testutil.go"
+  - "ui/src/**/*.test.*"
+  - "ui/src/**/*.spec.*"
+  - "ui/src/lib/test/**"
