@@ -142,9 +142,9 @@ describe('audit log entries', () => {
 		});
 
 		const row = screen.getByRole('row').nth(1);
-		await expect.element(row).toHaveTextContent('Application');
+		await expect.element(row).toMatchTextContent('Application');
 		await expect.element(row.getByText('403')).toHaveClass('text-danger');
-		await expect.element(row.getByRole('cell').nth(4)).toHaveTextContent(/^flag$/);
+		await expect.element(row.getByRole('cell').nth(4)).toHaveTextContent('flag');
 	});
 
 	test('expands to the error and a non-JSON before value', async () => {
@@ -155,9 +155,9 @@ describe('audit log entries', () => {
 		await screen.getByRole('button', { name: /^Details for/ }).click();
 
 		const details = screen.getByRole('row').nth(2);
-		await expect.element(details).toHaveTextContent(/Error\s*flag not found/);
-		await expect.element(details).toHaveTextContent(/Before\s*raw snapshot/);
-		await expect.element(details).not.toHaveTextContent('After');
+		await expect.element(details).toMatchTextContent(/Error\s*flag not found/);
+		await expect.element(details).toMatchTextContent(/Before\s*raw snapshot/);
+		await expect.element(details).not.toMatchTextContent('After');
 	});
 });
 

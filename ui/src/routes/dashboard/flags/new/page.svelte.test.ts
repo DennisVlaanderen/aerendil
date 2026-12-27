@@ -89,7 +89,7 @@ describe('new flag page', () => {
 	test('changing the type resets the variations and serves the first one', async () => {
 		const screen = await renderPage();
 
-		await screen.getByLabelText('Type').selectOptions('integer');
+		await screen.getByLabelText(/^Type/).selectOptions('integer');
 		await userEvent.fill(screen.getByLabelText('Key', { exact: true }), 'limit');
 		await userEvent.fill(screen.getByLabelText('Variation value'), '42');
 		await screen.getByRole('button', { name: 'Create flag' }).click();
@@ -106,7 +106,7 @@ describe('new flag page', () => {
 	test('refuses a variation value that does not fit the type', async () => {
 		const screen = await renderPage();
 
-		await screen.getByLabelText('Type').selectOptions('json');
+		await screen.getByLabelText(/^Type/).selectOptions('json');
 		await userEvent.fill(screen.getByLabelText('Key', { exact: true }), 'config');
 		await userEvent.fill(screen.getByLabelText('Variation value'), '{not json');
 		await screen.getByRole('button', { name: 'Create flag' }).click();

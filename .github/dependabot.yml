@@ -17,6 +17,10 @@ updates:
       interval: weekly
     labels: ["dependencies", "ui"]
     groups:
+      # @vitest/* packages peer-depend on the exact vitest version, so a
+      # major bump of one of them alone breaks the test run.
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
       npm-minor-patch:
         update-types: [minor, patch]
 

@@ -89,7 +89,7 @@ describe('enabling and disabling a user', () => {
 		const screen = await renderPage();
 
 		await screen.getByRole('button', { name: 'Disable dev1' }).click();
-		await expect.element(screen.getByRole('dialog')).toHaveTextContent('Disable user?');
+		await expect.element(screen.getByRole('dialog')).toMatchTextContent('Disable user?');
 		await screen.getByRole('dialog').getByRole('button', { name: 'Disable' }).click();
 
 		await vi.waitFor(() => expect(mocks.invalidateAll).toHaveBeenCalled());
@@ -103,7 +103,7 @@ describe('enabling and disabling a user', () => {
 		const screen = await renderPage();
 
 		await screen.getByRole('button', { name: 'Enable viewer' }).click();
-		await expect.element(screen.getByRole('dialog')).toHaveTextContent('Enable user?');
+		await expect.element(screen.getByRole('dialog')).toMatchTextContent('Enable user?');
 		await screen.getByRole('dialog').getByRole('button', { name: 'Enable' }).click();
 
 		await vi.waitFor(() => expect(mocks.apiRequest).toHaveBeenCalled());

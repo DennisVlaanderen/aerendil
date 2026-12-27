@@ -121,7 +121,7 @@ describe('groups page', () => {
 		await screen.getByRole('button', { name: 'Delete' }).click();
 		await expect
 			.element(screen.getByRole('dialog'))
-			.toHaveTextContent('This will permanently delete Editors.');
+			.toMatchTextContent('This will permanently delete Editors.');
 		await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
 		await vi.waitFor(() => expect(mocks.invalidateAll).toHaveBeenCalled());
