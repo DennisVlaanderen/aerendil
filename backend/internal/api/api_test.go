@@ -170,3 +170,19 @@ func TestMeHandlerRequiresAuthentication(t *testing.T) {
 		t.Fatalf("expected 401 with no token, got %d", rec.Code)
 	}
 }
+
+func TestHealthHandlerReportsOK(t *testing.T) {
+	rec := httptest.NewRecorder()
+	handleErrors(healthHandler)(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/health", nil))
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	var body apiResponse
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatalf("decode body: %v", err)
+	}
+	if body.Status != "ok" {
+		t.Fatalf("status field = %q, want ok", body.Status)
+	}
+}
