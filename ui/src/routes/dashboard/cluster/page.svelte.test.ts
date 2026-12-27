@@ -46,10 +46,10 @@ describe('cluster status page', () => {
 
 		await expect
 			.element(screen.getByRole('row', { name: /node-1/ }))
-			.toHaveTextContent(/node-1\s*10\.0\.0\.1:9100\s*Voter\s*Leader/);
+			.toMatchTextContent(/node-1\s*10\.0\.0\.1:9100\s*Voter\s*Leader/);
 		await expect
 			.element(screen.getByRole('row', { name: /node-2/ }))
-			.toHaveTextContent(/node-2\s*10\.0\.0\.2:9100\s*Nonvoter\s*Follower/);
+			.toMatchTextContent(/node-2\s*10\.0\.0\.2:9100\s*Nonvoter\s*Follower/);
 	});
 
 	test('warns that there is no quorum when no leader is elected', async () => {
@@ -59,7 +59,7 @@ describe('cluster status page', () => {
 			nodes: healthy.nodes.map((node) => ({ ...node, leader: false }))
 		});
 
-		await expect.element(screen.getByRole('alert')).toHaveTextContent('Cluster has no quorum');
+		await expect.element(screen.getByRole('alert')).toMatchTextContent('Cluster has no quorum');
 		await expect.element(screen.getByRole('definition').nth(0)).toHaveTextContent('—');
 	});
 });

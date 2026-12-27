@@ -97,7 +97,7 @@ describe('environments settings page', () => {
 		await screen.getByRole('button', { name: 'Delete' }).nth(1).click();
 		await expect
 			.element(screen.getByRole('dialog'))
-			.toHaveTextContent('This will permanently delete Staging.');
+			.toMatchTextContent('This will permanently delete Staging.');
 		await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
 
 		expect(mocks.apiRequest).toHaveBeenCalledWith('/bff/environments/stg', { method: 'DELETE' });

@@ -37,7 +37,7 @@ describe('segments page', () => {
 			.element(screen.getByRole('link', { name: 'beta' }))
 			.toHaveAttribute('href', '/dashboard/segments/beta');
 		await expect.element(screen.getByText('new-checkout, dark-mode')).toBeInTheDocument();
-		await expect.element(screen.getByRole('row', { name: /staff/ })).toHaveTextContent('—');
+		await expect.element(screen.getByRole('row', { name: /staff/ })).toMatchTextContent('—');
 	});
 
 	test('offers New segment only with segments:write', async () => {
