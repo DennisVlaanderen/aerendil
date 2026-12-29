@@ -15,8 +15,8 @@ importers:
         specifier: ^5.3.2
         version: 5.3.2
       '@fontsource/sora':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@iconify-json/lucide':
         specifier: ^1.2.169
         version: 1.2.169
@@ -258,8 +258,8 @@ packages:
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
-  '@fontsource/sora@5.3.1':
-    resolution: {integrity: sha512-F9ovih919a5AlkXtR/rLsXNkPXY7kCjhMX/B3XpiH2pzvZwxnvLI2ef+yfY4T1OVDbls3DP/HVm/p9+spzWtKA==}
+  '@fontsource/sora@6.0.0':
+    resolution: {integrity: sha512-2ntCfZd/QhDbbXpzppuv2BSejn7tuy3a8fRKlCvm3OXvhVrJWEHXmsLMBNmsEzzJPUWrP7uV1FMHshPH3DGt9g==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2009,7 +2009,7 @@ snapshots:
 
   '@fontsource/ibm-plex-mono@5.3.2': {}
 
-  '@fontsource/sora@5.3.1': {}
+  '@fontsource/sora@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
