@@ -22,7 +22,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@fontsource/ibm-plex-mono": "^5.3.2",
+		"@fontsource/ibm-plex-mono": "^6.0.0",
 		"@fontsource/sora": "^6.0.0",
 		"@iconify-json/lucide": "^1.2.169",
 		"@iconify-json/lucide-lab": "^1.2.3",
